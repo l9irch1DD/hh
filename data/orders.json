@@ -1,0 +1,53 @@
+[
+  {
+    "id": "ORD-7721",
+    "customer": "Ahmed Mansouri",
+    "total": 498,
+    "status": "delivered",
+    "date": "2024-03-20",
+    "city": "Casablanca",
+    "items": [
+      {
+        "name": "Metallica Master of Puppets Tee",
+        "quantity": 2,
+        "size": "M",
+        "price": 249,
+        "image": "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"
+      }
+    ]
+  },
+  {
+    "id": "ORD-7722",
+    "customer": "Yassine Bennani",
+    "total": 249,
+    "status": "shipped",
+    "date": "2024-03-21",
+    "city": "Rabat",
+    "items": [
+      {
+        "name": "Iron Maiden Killers Tee",
+        "quantity": 1,
+        "size": "L",
+        "price": 249,
+        "image": "https://images.unsplash.com/photo-1549490349-8643362247b5?w=400&h=400&fit=crop"
+      }
+    ]
+  },
+  {
+    "id": "ORD-7723",
+    "customer": "Sara Lahlou",
+    "total": 747,
+    "status": "pending",
+    "date": "2024-03-22",
+    "city": "Marrakech",
+    "items": [
+      {
+        "name": "Ride the Lightning Vintage Graphic",
+        "quantity": 3,
+        "size": "S",
+        "price": 249,
+        "image": "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"
+      }
+    ]
+  }
+]

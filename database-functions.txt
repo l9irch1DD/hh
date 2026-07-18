@@ -1,0 +1,266 @@
+      // Dual Storage GSE Engine
+      window.db_getProducts = async () => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('products');
+          if (raw) local = JSON.parse(raw);
+        } catch(e){}
+        try {
+          const r = await fetch('/api/products');
+          if (r.ok) {
+            const serverData = await r.json();
+            if (serverData && serverData.length > 0) {
+              localStorage.setItem('products', JSON.stringify(serverData));
+              return serverData;
+            }
+          }
+        } catch(e){}
+        if (local.length > 0) return local;
+        return typeof el !== 'undefined' ? el : [];
+      };
+
+      window.db_saveProduct = async (p, isEdit) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('products');
+          local = raw ? JSON.parse(raw) : (typeof el !== 'undefined' ? el : []);
+        } catch(e){ local = typeof el !== 'undefined' ? el : []; }
+        
+        if (isEdit) {
+          local = local.map(x => x.id === p.id ? p : x);
+        } else {
+          local = [p, ...local];
+        }
+        localStorage.setItem('products', JSON.stringify(local));
+        try { window.dispatchEvent(new Event("products-updated")); } catch(e){}
+
+        try {
+          const method = isEdit ? 'PUT' : 'POST';
+          const url = isEdit ? '/api/products/' + p.id : '/api/products';
+          const res = await fetch(url, {
+            method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(p)
+          });
+          if (res.ok) {
+            const serverItem = await res.json();
+            if (Array.isArray(serverItem)) {
+              local = serverItem;
+            } else {
+              local = local.map(x => x.id === p.id ? serverItem : x);
+            }
+            localStorage.setItem('products', JSON.stringify(local));
+            try { window.dispatchEvent(new Event("products-updated")); } catch(e){}
+          }
+        } catch(e){}
+        return local;
+      };
+
+      window.db_deleteProduct = async (id) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('products');
+          local = raw ? JSON.parse(raw) : (typeof el !== 'undefined' ? el : []);
+        } catch(e){ local = typeof el !== 'undefined' ? el : []; }
+        
+        local = local.filter(x => x.id !== id);
+        localStorage.setItem('products', JSON.stringify(local));
+        try { window.dispatchEvent(new Event("products-updated")); } catch(e){}
+
+        try {
+          await fetch('/api/products/' + id, { method: 'DELETE' });
+          try { window.dispatchEvent(new Event("products-updated")); } catch(e){}
+        } catch(e){}
+        return local;
+      };
+
+      window.db_getOrders = async () => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('orders');
+          if (raw) local = JSON.parse(raw);
+        } catch(e){}
+        
+        // Standard Moroccan Seed Orders
+        const seedOrders = [
+          {id:'ORD-7721',customer:'Ahmed Mansouri',total:498,status:'delivered',date:'2024-03-20',city:'Casablanca',items:[{name:'Metallica Master of Puppets Tee',quantity:2,size:'M',price:249,image:'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80'}]},
+          {id:'ORD-7722',customer:'Yassine Bennani',total:249,status:'shipped',date:'2024-03-21',city:'Rabat',items:[{name:'Iron Maiden Killers Tee',quantity:1,size:'L',price:249,image:'https://images.unsplash.com/photo-1549490349-8643362247b5?w=400&h=400&fit=crop'}]},
+          {id:'ORD-7723',customer:'Sara Lahlou',total:747,status:'pending',date:'2024-03-22',city:'Marrakech',items:[{name:'Ride the Lightning Vintage Graphic',quantity:3,size:'S',price:249,image:'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80'}]}
+        ];
+
+        try {
+          const r = await fetch('/api/orders?t=' + Date.now());
+          if (r.ok) {
+            const serverData = await r.json();
+            if (serverData && serverData.length > 0) {
+              localStorage.setItem('orders', JSON.stringify(serverData));
+              return serverData;
+            }
+          }
+        } catch(e){}
+
+        if (local.length > 0) return local;
+        localStorage.setItem('orders', JSON.stringify(seedOrders));
+        return seedOrders;
+      };
+
+      window.db_saveOrder = async (o) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('orders');
+          local = raw ? JSON.parse(raw) : [];
+        } catch(e){}
+        
+        const idx = local.findIndex(x => x.id === o.id);
+        if (idx !== -1) {
+          local[idx] = o;
+        } else {
+          local.unshift(o);
+        }
+        localStorage.setItem('orders', JSON.stringify(local));
+
+        try {
+          const method = idx !== -1 ? 'PUT' : 'POST';
+          const url = idx !== -1 ? '/api/orders/' + o.id : '/api/orders';
+          await fetch(url, {
+            method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(o)
+          });
+        } catch(e){}
+        return local;
+      };
+
+      window.db_deleteOrder = async (id) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('orders');
+          local = raw ? JSON.parse(raw) : [];
+        } catch(e){}
+        
+        local = local.filter(x => x.id !== id);
+        localStorage.setItem('orders', JSON.stringify(local));
+
+        try {
+          await fetch('/api/orders/' + id, { method: 'DELETE' });
+        } catch(e){}
+        return local;
+      };
+
+      window.db_resetState = () => {
+        localStorage.removeItem('products');
+        localStorage.removeItem('orders');
+        localStorage.removeItem('bands');
+        window.location.reload();
+      };
+
+      window.db_getBands = async () => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('bands');
+          if (raw) local = JSON.parse(raw);
+        } catch(e){}
+        try {
+          const r = await fetch('/api/bands');
+          if (r.ok) {
+            const serverData = await r.json();
+            if (serverData && serverData.length > 0) {
+              localStorage.setItem('bands', JSON.stringify(serverData));
+              return serverData;
+            }
+          }
+        } catch(e){}
+        if (local.length > 0) return local;
+        return typeof ho !== 'undefined' ? ho : [];
+      };
+
+      window.db_saveBand = async (b, isEdit, oldName) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('bands');
+          local = raw ? JSON.parse(raw) : (typeof ho !== 'undefined' ? ho : []);
+        } catch(e){ local = typeof ho !== 'undefined' ? ho : []; }
+
+        if (isEdit) {
+          local = local.map(x => x.id === b.id ? b : x);
+          if (oldName && oldName !== b.name && window.db_getProducts && window.db_saveProduct) {
+             try {
+                const prods = await window.db_getProducts();
+                for (const p of prods) {
+                   if (p.band === oldName) {
+                      p.band = b.name;
+                      await window.db_saveProduct(p, true);
+                   }
+                }
+             } catch(err){}
+          }
+        } else {
+          local = [b, ...local];
+        }
+        localStorage.setItem('bands', JSON.stringify(local));
+        try { window.dispatchEvent(new Event("bands-updated")); } catch(e){}
+
+        try {
+          await fetch('/api/bands', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(local)
+          });
+          try { window.dispatchEvent(new Event("bands-updated")); } catch(e){}
+        } catch(e){}
+        return local;
+      };
+
+      window.db_deleteBand = async (id, bandName) => {
+        let local = [];
+        try {
+          const raw = localStorage.getItem('bands');
+          local = raw ? JSON.parse(raw) : (typeof ho !== 'undefined' ? ho : []);
+        } catch(e){ local = typeof ho !== 'undefined' ? ho : []; }
+
+        local = local.filter(x => x.id !== id);
+        localStorage.setItem('bands', JSON.stringify(local));
+        try { window.dispatchEvent(new Event("bands-updated")); } catch(e){}
+
+        try {
+          await fetch('/api/bands', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(local)
+          });
+          try { window.dispatchEvent(new Event("bands-updated")); } catch(e){}
+        } catch(e){}
+        return local;
+      };
+
+      // Automatic Traffic & Visitor Tracking System
+      (function() {
+        try {
+          const path = window.location.pathname.toLowerCase();
+          const hash = window.location.hash.toLowerCase();
+          if (
+            path.indexOf("/admin") !== -1 || 
+            path.indexOf("admin.html") !== -1 || 
+            hash.indexOf("admin") !== -1
+          ) {
+            return;
+          }
+
+          fetch('/api/analytics/visits', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              path: window.location.pathname + window.location.search + window.location.hash
+            })
+          })
+          .then(function(res) {
+            if (res.ok) {
+              console.log("[Analytics] Visit successfully registered.");
+              try { window.dispatchEvent(new Event("order-placed")); } catch(err){}
+            }
+          })
+          .catch(function(err) {});
+        } catch(e) {}
+      })();

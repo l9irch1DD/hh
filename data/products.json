@@ -1,0 +1,300 @@
+[
+  {
+    "id": "1",
+    "name": "Metallica Master of Puppets",
+    "band": "Metallica",
+    "price": 249,
+    "originalPrice": 320,
+    "images": [
+      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80",
+      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80",
+      "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80"
+    ],
+    "description": "The definitive Metallica tribute. Crafted from 240GSM heavyweight premium cotton, this tee features a high-definition screen print of the legendary Master of Puppets artwork. Engineered for a relaxed fit that maintains its shape after every mosh pit.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "100% Premium Heavyweight Cotton",
+      "240 GSM Fabric Density",
+      "Oversized / Relaxed Fit",
+      "Screen Printed in Casablanca",
+      "Reinforced Neck Seam",
+      "Carbon-Finish Softness"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 80
+  },
+  {
+    "id": "2",
+    "name": "Iron Maiden Eddie Tee",
+    "band": "Iron Maiden",
+    "price": 229,
+    "images": [
+      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80",
+      "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80"
+    ],
+    "description": "Classic Iron Maiden tee featuring Eddie. Durable and comfortable for everyday wear.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "100% Cotton",
+      "Regular fit",
+      "Screen printed"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 45
+  },
+  {
+    "id": "3",
+    "name": "Slipknot All Out Life",
+    "band": "Slipknot",
+    "price": 219,
+    "originalPrice": 280,
+    "images": [
+      "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80"
+    ],
+    "description": "Slipknot official merchandise. All Out Life design on a premium black tee.",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "Official merch",
+      "Heavy cotton",
+      "High-quality print"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 32
+  },
+  {
+    "id": "4",
+    "name": "Black Sabbath Paranoid",
+    "band": "Black Sabbath",
+    "price": 239,
+    "images": [
+      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"
+    ],
+    "description": "Iconic Paranoid album art on a comfortable black t-shirt.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "100% Cotton",
+      "Vintage feel",
+      "Classic fit"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 120
+  },
+  {
+    "id": "5",
+    "name": "Megadeth Rust in Peace",
+    "band": "Megadeth",
+    "price": 229,
+    "images": [
+      "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80"
+    ],
+    "description": "Megadeth Rust in Peace graphic tee. A must-have for every thrash metal fan.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "Cotton blend",
+      "Durable print",
+      "Standard fit"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 28
+  },
+  {
+    "id": "6",
+    "name": "Slayer Reign in Blood",
+    "band": "Slayer",
+    "price": 249,
+    "originalPrice": 310,
+    "images": [
+      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80"
+    ],
+    "description": "Intense Slayer Reign in Blood design. Premium quality cotton.",
+    "sizes": [
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "100% Heavy cotton",
+      "Screen printed",
+      "Limited edition"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 64
+  },
+  {
+    "id": "7",
+    "name": "Nirvana Nevermind Tee",
+    "band": "Nirvana",
+    "price": 219,
+    "images": [
+      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"
+    ],
+    "description": "The legendary Nevermind cover on a high-quality black t-shirt.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "Soft cotton",
+      "Classic fit",
+      "Official merch"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 95
+  },
+  {
+    "id": "8",
+    "name": "Guns N' Roses Appetite",
+    "band": "Guns N' Roses",
+    "price": 239,
+    "images": [
+      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80"
+    ],
+    "description": "Appetite for Destruction cross design. Premium band merchandise.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "Heavyweight cotton",
+      "Bold print",
+      "Relaxed fit"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 52
+  },
+  {
+    "id": "9",
+    "name": "AC/DC Back in Black",
+    "band": "AC/DC",
+    "price": 229,
+    "images": [
+      "https://images.unsplash.com/photo-1526218626217-dc65a29bb444?w=800&q=80"
+    ],
+    "description": "Iconic Back in Black album cover on a premium cotton tee.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "100% Cotton",
+      "Heavyweight",
+      "Screen printed"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 150
+  },
+  {
+    "id": "10",
+    "name": "Pink Floyd Dark Side",
+    "band": "Pink Floyd",
+    "price": 249,
+    "images": [
+      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80"
+    ],
+    "description": "The prism logo on a high-quality black t-shirt.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "Official merch",
+      "Soft touch",
+      "Classic fit"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 210
+  },
+  {
+    "id": "11",
+    "name": "Led Zeppelin Icarus",
+    "band": "Led Zeppelin",
+    "price": 239,
+    "images": [
+      "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=800&q=80"
+    ],
+    "description": "Swan Song / Icarus design on a premium black tee.",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "specifications": [
+      "100% Premium Cotton",
+      "High-quality print"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 4,
+    "reviewsCount": 88
+  },
+  {
+    "id": "12",
+    "name": "Rammstein Logo Tee",
+    "band": "Rammstein",
+    "price": 259,
+    "images": [
+      "https://images.unsplash.com/photo-1459749411177-042180ce673c?w=800&q=80"
+    ],
+    "description": "Official Rammstein industrial metal merch.",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "specifications": [
+      "Official licensed product",
+      "Heavyweight fabric"
+    ],
+    "category": "Black T-Shirt",
+    "rating": 5,
+    "reviewsCount": 75
+  }
+]

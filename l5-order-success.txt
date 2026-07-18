@@ -1,0 +1,274 @@
+c ? v.jsxs(ye.div, {
+        /* L5_SUCCESS_V3 */
+        initial: { opacity: 0, y: 20 },
+        animate: { opacity: 1, y: 0 },
+        className: "min-h-screen w-full px-4 py-10 md:px-8 md:py-16 flex flex-col items-center",
+        dir: isAr ? "rtl" : "ltr",
+        children: [
+          v.jsxs("div", {
+            className: "w-full max-w-3xl mx-auto flex flex-col gap-8",
+            children: [
+              v.jsxs("div", {
+                className: "flex flex-col items-center text-center gap-4",
+                children: [
+                  v.jsx("div", {
+                    className: "w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center",
+                    children: v.jsx("svg", {
+                      className: "w-8 h-8 text-emerald-500",
+                      fill: "none",
+                      stroke: "currentColor",
+                      strokeWidth: "2.5",
+                      viewBox: "0 0 24 24",
+                      children: v.jsx("path", { strokeLinecap: "round", strokeLinejoin: "round", d: "M5 13l4 4L19 7" })
+                    })
+                  }),
+                  v.jsxs("div", {
+                    className: "inline-flex items-center gap-2 border border-white/10 bg-zinc-950/80 px-4 py-2 rounded-full",
+                    children: [
+                      v.jsx("span", { className: "w-2 h-2 rounded-full bg-emerald-500 animate-pulse" }),
+                      v.jsx("p", {
+                        className: "text-[10px] font-black tracking-[0.2em] text-zinc-400 uppercase",
+                        children: isAr ? "تم تأكيد الطلب" : "Order Confirmed"
+                      })
+                    ]
+                  }),
+                  v.jsx("h1", {
+                    className: "text-2xl md:text-4xl font-clash font-extrabold uppercase tracking-tight text-white leading-tight",
+                    children: isAr ? "شكراً لك على طلبك" : "ORDER RECEIVED & SECURED"
+                  }),
+                  v.jsx("p", {
+                    className: "text-zinc-500 text-sm max-w-lg leading-relaxed",
+                    children: isAr
+                      ? "تم تسجيل طلبك بنجاح. يمكنك تأكيد المقاس عبر واتساب لتسريع المعالجة والتوصيل."
+                      : "Your order has been registered successfully. Confirm your size via WhatsApp for faster processing and delivery."
+                  })
+                ]
+              }),
+
+              v.jsxs("div", {
+                className: "bg-zinc-950/80 border border-white/5 rounded-2xl p-6 md:p-8 backdrop-blur-xl flex flex-col gap-6",
+                children: [
+                  v.jsxs("div", {
+                    className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-white/5",
+                    children: [
+                      v.jsxs("div", {
+                        children: [
+                          v.jsx("p", {
+                            className: "text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-2",
+                            children: isAr ? "رقم الطلب" : "Order Reference"
+                          }),
+                          v.jsx("h2", {
+                            className: "text-2xl md:text-3xl font-clash font-black text-white tracking-wide",
+                            children: placedOrder ? placedOrder.id : "ORD-0000"
+                          })
+                        ]
+                      }),
+                      v.jsxs("div", {
+                        className: "text-left sm:text-right " + (isAr ? "sm:text-left" : "sm:text-right"),
+                        children: [
+                          v.jsx("p", {
+                            className: "text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-1",
+                            children: isAr ? "التاريخ" : "Date"
+                          }),
+                          v.jsx("p", {
+                            className: "text-sm font-bold text-zinc-300 font-mono",
+                            children: placedOrder ? placedOrder.date : ""
+                          })
+                        ]
+                      })
+                    ]
+                  }),
+
+                  v.jsxs("div", {
+                    className: "flex flex-col gap-4",
+                    children: [
+                      v.jsx("p", {
+                        className: "text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500",
+                        children: isAr ? "المنتجات" : "Items"
+                      }),
+                      placedOrder ? placedOrder.items.map((it, idx) => v.jsxs("div", {
+                        className: "flex items-center gap-4 py-3 border-b border-white/5 last:border-b-0",
+                        children: [
+                          v.jsx("div", {
+                            className: "w-14 h-16 bg-zinc-900 rounded-xl overflow-hidden shrink-0 border border-white/10",
+                            children: v.jsx("img", {
+                              src: it.image || "",
+                              className: "w-full h-full object-cover",
+                              referrerPolicy: "no-referrer"
+                            })
+                          }),
+                          v.jsxs("div", {
+                            className: "flex-grow min-w-0",
+                            children: [
+                              v.jsx("h4", {
+                                className: "text-sm font-black text-white uppercase tracking-tight truncate",
+                                children: it.name
+                              }),
+                              v.jsxs("p", {
+                                className: "text-[10px] text-zinc-500 uppercase tracking-widest mt-1",
+                                children: [
+                                  isAr ? "المقاس: " : "Size: ",
+                                  v.jsx("span", { className: "text-red-500 font-bold", children: it.size }),
+                                  " · ",
+                                  isAr ? "الكمية: " : "Qty: ",
+                                  it.quantity
+                                ]
+                              })
+                            ]
+                          }),
+                          v.jsxs("span", {
+                            className: "text-sm font-black font-clash text-white shrink-0",
+                            children: [it.price * it.quantity, " MAD"]
+                          })
+                        ]
+                      }, idx)) : null
+                    ]
+                  }),
+
+                  v.jsxs("div", {
+                    className: "grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/5",
+                    children: [
+                      v.jsxs("div", {
+                        children: [
+                          v.jsx("p", {
+                            className: "text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-2",
+                            children: isAr ? "معلومات التوصيل" : "Delivery Details"
+                          }),
+                          v.jsxs("div", {
+                            className: "space-y-2 text-sm text-zinc-300",
+                            children: [
+                              v.jsxs("p", { children: [v.jsx("span", { className: "text-zinc-500", children: isAr ? "الاسم: " : "Name: " }), placedOrder ? placedOrder.customer : ""] }),
+                              v.jsxs("p", { children: [v.jsx("span", { className: "text-zinc-500", children: isAr ? "الهاتف: " : "Phone: " }), placedOrder ? placedOrder.phone : ""] }),
+                              v.jsxs("p", { children: [v.jsx("span", { className: "text-zinc-500", children: isAr ? "العنوان: " : "Address: " }), placedOrder ? (placedOrder.city + ", " + placedOrder.address) : ""] })
+                            ]
+                          })
+                        ]
+                      }),
+                      v.jsxs("div", {
+                        className: "flex flex-col justify-end gap-3",
+                        children: [
+                          v.jsxs("div", {
+                            className: "flex justify-between items-center text-sm",
+                            children: [
+                              v.jsx("span", { className: "text-zinc-500", children: isAr ? "الشحن" : "Shipping" }),
+                              v.jsx("span", { className: "text-emerald-500 font-bold text-xs uppercase", children: isAr ? "مجاني" : "Free" })
+                            ]
+                          }),
+                          v.jsxs("div", {
+                            className: "flex justify-between items-baseline pt-3 border-t border-white/5",
+                            children: [
+                              v.jsx("span", {
+                                className: "text-xs font-black uppercase text-zinc-400 tracking-wider",
+                                children: isAr ? "المجموع (COD)" : "Total (COD)"
+                              }),
+                              v.jsxs("span", {
+                                className: "text-2xl font-clash font-extrabold text-red-600",
+                                children: [placedOrder ? placedOrder.total : 0, " MAD"]
+                              })
+                            ]
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+
+              v.jsxs("a", {
+                href: (window.siteSettings?.whatsapp_url || "https://wa.me/212600000000") + "?text=" + encodeURIComponent(isAr ? ("مرحبا، قمت بطلب رقم " + (placedOrder ? placedOrder.id : "") + " وأرغب في تأكيد المقاس.") : ("Hello, I placed order " + (placedOrder ? placedOrder.id : "") + " and would like to confirm my size.")),
+                target: "_blank",
+                className: "w-full py-4 bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.98] transition-all rounded-2xl text-xs font-black uppercase tracking-[0.15em] text-white flex items-center justify-center gap-3 shadow-lg shadow-emerald-900/20",
+                children: [
+                  v.jsx("svg", {
+                    className: "w-5 h-5 fill-current shrink-0",
+                    viewBox: "0 0 24 24",
+                    children: v.jsx("path", { d: "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" })
+                  }),
+                  isAr ? "تأكيد المقاس عبر واتساب" : "Confirm Size via WhatsApp"
+                ]
+              }),
+
+              v.jsxs("div", {
+                className: "bg-zinc-950/80 border border-white/5 rounded-2xl p-6 flex flex-col gap-5",
+                children: [
+                  v.jsx("p", {
+                    className: "text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500",
+                    children: isAr ? "حالة الطلب" : "Order Status"
+                  }),
+                  v.jsxs("div", {
+                    className: "flex flex-col gap-5",
+                    children: [
+                      v.jsxs("div", {
+                        className: "flex gap-4 items-start",
+                        children: [
+                          v.jsx("div", { className: "w-3 h-3 rounded-full bg-red-600 shrink-0 mt-1 shadow-[0_0_8px_rgba(220,38,38,0.5)]" }),
+                          v.jsxs("div", {
+                            children: [
+                              v.jsx("p", { className: "text-xs font-black text-white uppercase tracking-wider", children: isAr ? "تم تسجيل الطلب" : "Order Registered" }),
+                              v.jsx("p", { className: "text-[10px] text-zinc-500 mt-0.5", children: isAr ? "الآن" : "Just now" })
+                            ]
+                          })
+                        ]
+                      }),
+                      v.jsxs("div", {
+                        className: "flex gap-4 items-start",
+                        children: [
+                          v.jsx("div", { className: "w-3 h-3 rounded-full bg-zinc-600 shrink-0 mt-1" }),
+                          v.jsxs("div", {
+                            children: [
+                              v.jsx("p", { className: "text-xs font-black text-zinc-400 uppercase tracking-wider", children: isAr ? "تأكيد المقاس" : "Size Confirmation" }),
+                              v.jsx("p", { className: "text-[10px] text-zinc-500 mt-0.5", children: isAr ? "عبر واتساب" : "Via WhatsApp" })
+                            ]
+                          })
+                        ]
+                      }),
+                      v.jsxs("div", {
+                        className: "flex gap-4 items-start",
+                        children: [
+                          v.jsx("div", { className: "w-3 h-3 rounded-full bg-zinc-700 shrink-0 mt-1" }),
+                          v.jsxs("div", {
+                            children: [
+                              v.jsx("p", { className: "text-xs font-black text-zinc-500 uppercase tracking-wider", children: isAr ? "الشحن" : "Dispatch" }),
+                              v.jsx("p", { className: "text-[10px] text-zinc-500 mt-0.5", children: isAr ? "خلال 24 ساعة" : "Within 24 hours" })
+                            ]
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+
+              v.jsxs("div", {
+                className: "grid grid-cols-2 gap-4",
+                children: [
+                  v.jsxs("div", {
+                    className: "bg-zinc-950/80 border border-white/5 rounded-2xl p-4 flex flex-col items-center text-center gap-1",
+                    children: [
+                      v.jsx("span", { className: "text-red-600 text-lg font-clash font-extrabold", children: "240G" }),
+                      v.jsx("p", { className: "text-white text-[9px] font-black uppercase tracking-widest", children: isAr ? "قطن ثقيل" : "Heavy Cotton" })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "bg-zinc-950/80 border border-white/5 rounded-2xl p-4 flex flex-col items-center text-center gap-1",
+                    children: [
+                      v.jsx("span", { className: "text-emerald-500 text-lg font-clash font-extrabold", children: "COD" }),
+                      v.jsx("p", { className: "text-white text-[9px] font-black uppercase tracking-widest", children: isAr ? "الدفع عند الاستلام" : "Pay on Delivery" })
+                    ]
+                  })
+                ]
+              }),
+
+              v.jsx("button", {
+                onClick: () => {
+                  u(false);
+                  i();
+                  window.location.reload();
+                },
+                className: "w-full py-4 bg-white hover:bg-zinc-100 text-black font-black uppercase tracking-[0.2em] text-[10px] rounded-2xl transition-all active:scale-[0.98]",
+                children: isAr ? "متابعة التسوق" : "Continue Shopping"
+              })
+            ]
+          })
+        ]
+      }) : v.jsxs("div",{className:"h-full flex flex-col"

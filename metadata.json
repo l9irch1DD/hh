@@ -1,0 +1,8 @@
+{
+  "name": "Remix: X-30",
+  "description": "Premium Rock \u0026 Metal Merch store in Morocco",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

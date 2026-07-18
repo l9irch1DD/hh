@@ -1,0 +1,2471 @@
+R5=({products:_t_initial,onClose:i})=>{
+  const[s,a]=_.useState("dashboard");
+  const[searchQuery,setSearchQuery]=_.useState("");
+  const[contentTab,setContentTab]=_.useState("ar");
+
+  const [siteSettings, setSiteSettings] = _.useState({
+    // English definitions
+    manifesto_title_en: "Our Manifesto",
+    manifesto_subtitle_en: "Quality That Screams.",
+    manifesto_text_en: "Based in the heart of Morocco, we craft more than just apparel. We build the uniform for the unapologetic. Our tees are made from 240GSM premium heavy-cotton, designed to endure every pit, every concert, and every story.",
+    manifesto_card1_title_en: "100%",
+    manifesto_card1_desc_en: "Official Gear",
+    manifesto_card2_title_en: "24h",
+    manifesto_card2_desc_en: "Processing",
+    shipping_policy_en: "We offer express shipping across Morocco for free on all products.\n\nProcessing duration: 24h.\nStandard delivery duration: 2-3 days.",
+    privacy_policy_en: "Your privacy is highly secure. blackstylna.com respects user information and does not sell or distribute personal customer records.",
+    terms_of_service_en: "By placing an order, you agree to inspect the product upon checkout or on delivery via Cash-on-Delivery (COD).",
+    returns_policy_en: "We accept returns within 7 days of receiving the product as long as the items are unworn and unwashed.",
+    contact_text_en: "We are here to help! You can reach out directly via WhatsApp for any order inquiries or questions:",
+
+    // Arabic definitions
+    manifesto_title_ar: "بياننا الفني",
+    manifesto_subtitle_ar: "جودة تصرخ بالتميز.",
+    manifesto_text_ar: "من قلب المغرب، لا نصمم مجرد ملابس عاديّة. نحن نصنع الزي الرسمي لكل من يعبر عن هويته بلا تردد. تيشرتاتنا مصممة من القطن الثقيل عالي الجودة بوزن 240GSM، ومصممة لتدوم وتتحمل كل التفاصيل.",
+    manifesto_card1_title_ar: "100%",
+    manifesto_card1_desc_ar: "منتجات أصلية",
+    manifesto_card2_title_ar: "24 ساعة",
+    manifesto_card2_desc_ar: "معالجة الطلب",
+    shipping_policy_ar: "نوفر خدمة الشحن السريع والمجاني لجميع أنحاء المغرب.\n\nمدة معالجة الطلب: 24 ساعة.\nمدة التوصيل المعتادة: 2-3 أيام.",
+    privacy_policy_ar: "خصوصيتك آمنة ومحمية بالكامل. يحترم موقع blackstylna.com معلومات الزبناء ولا نقوم ببيع أو نقل سجلات العملاء لأي جهة تفادياً للمضايقات والرسائل العشوائية.",
+    terms_of_service_ar: "من خلال تقديم طلبك، فأنك توافق على فحص المنتج عند استلام طلبك والدفع عند الاستلام (COD).",
+    returns_policy_ar: "نقبل المرتجعات والاستبدال خلال 7 أيام من تاريخ الاستلام، بشرط أن تكون المنتجات غير ملبوسة وغير مغسولة وبحالة جيدة للاسترجاع.",
+    contact_text_ar: "نحن هنا لمساعدتك! يمكنك التواصل معنا مباشرة عبر الواتساب للاستفسار عن الطلبات أو المنتجات وطرح أي سؤال:",
+
+    // Legacy fallback keys
+    manifesto_title: "Our Manifesto",
+    manifesto_subtitle: "Quality That Screams.",
+    manifesto_text: "Based in the heart of Morocco, we craft more than just apparel. We build the uniform for the unapologetic. Our tees are made from 240GSM premium heavy-cotton, designed to endure every pit, every concert, and every story.",
+    manifesto_card1_title: "100%",
+    manifesto_card1_desc: "Official Gear",
+    manifesto_card2_title: "24h",
+    manifesto_card2_desc: "Processing",
+    shipping_policy: "We offer express shipping across Morocco for free on all products. Processing duration: 24h. Standard delivery duration: 2-3 days.",
+    privacy_policy: "Your privacy is highly secure. blackstylna.com respects user information and does not sell or distribute personal customer records.",
+    terms_of_service: "By placing an order, you agree to inspect the product upon checkout or on delivery via Cash-on-Delivery (COD).",
+    returns_policy: "We accept returns within 7 days of receiving the product as long as the items are unworn and unwashed.",
+    
+    // Links and Contacts
+    whatsapp_number: "+212600000000",
+    whatsapp_url: "https://wa.me/212600000000",
+    instagram_username: "blackstylna",
+    instagram_url: "https://instagram.com/blackstylna",
+    facebook_page: "blackstylna",
+    facebook_url: "https://facebook.com/blackstylna",
+    tiktok_username: "blackstylna",
+    tiktok_url: "https://tiktok.com/@blackstylna"
+  });
+
+  _.useEffect(() => {
+    fetch('/api/settings')
+      .then(res => res.json())
+      .then(data => {
+        if (data && !Array.isArray(data) && Object.keys(data).length > 0) {
+          setSiteSettings(prev => ({ ...prev, ...data }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSaveSettings = async () => {
+    try {
+      const response = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(siteSettings)
+      });
+      if (response.ok) {
+        zw.success("تم حفظ محتويات الموقع بنجاح! 🎉");
+        window.dispatchEvent(new Event("settings-updated"));
+      } else {
+        zw.error("فشل في حفظ المحتويات");
+      }
+    } catch(e) {
+      zw.error("حصل خطأ أثناء الاتصال بالخادم");
+    }
+  };
+
+  const ContentIcon = (props) => v.jsx("span", { ...props, children: "📝" });
+
+  const[productSearch,setProductSearch]=_.useState("");
+  const[productBandFilter,setProductBandFilter]=_.useState("");
+  const[productCategoryFilter,setProductCategoryFilter]=_.useState("");
+
+  const[orderSearch,setOrderSearch]=_.useState("");
+  const[orderCityFilter,setOrderCityFilter]=_.useState("");
+  const[orderStatusFilter,setOrderStatusFilter]=_.useState("");
+  
+  // Local Products State
+  const[localProducts,setLocalProducts]=_.useState(_t_initial || []);
+  _.useEffect(()=>{if(window.db_getProducts){window.db_getProducts().then(setLocalProducts);}},[]);
+  const t = localProducts;
+  const setProductsState = setLocalProducts;
+  
+  // Modals state
+  const[showAddModal,setShowAddModal]=_.useState(false);
+  const[showEditModal,setShowEditModal]=_.useState(false);
+  const[selectedProduct,setSelectedProduct]=_.useState(null);
+  
+  const[showOrderModal,setShowOrderModal]=_.useState(false);
+  const[selectedOrder,setSelectedOrder]=_.useState(null);
+
+  // States for Explicit Order Save / Undo / Last Deleted Actions
+  const[tempStatus,setTempStatus]=_.useState("");
+  const[lastDeletedOrder,setLastDeletedOrder]=_.useState(null);
+
+  // Custom Iframe-safe Confirm States
+  const[productToDelete, setProductToDelete]=_.useState(null);
+  const[orderToDelete, setOrderToDelete]=_.useState(null);
+  const[showResetConfirm, setShowResetConfirm]=_.useState(false);
+  
+
+
+  // Orders mock state
+  const[orders,setOrders]=_.useState([]);_.useEffect(()=>{if(window.db_getOrders){window.db_getOrders().then(setOrders);} const hl = () => window.db_getOrders().then(setOrders); window.addEventListener('order-placed', hl); return () => window.removeEventListener('order-placed', hl);},[]);
+
+  // Visits and analytics state
+  const [visits, setVisits] = _.useState([]);
+  _.useEffect(() => {
+    const loadVisits = () => {
+      fetch('/api/analytics/visits')
+        .then(res => res.json())
+        .then(data => setVisits(data || []))
+        .catch(() => {});
+    };
+    loadVisits();
+    window.loadVisits = loadVisits;
+    const iv = setInterval(loadVisits, 12000);
+    return () => clearInterval(iv);
+  }, []);
+
+  // Bands state and logic
+  const[localBands,setLocalBands]=_.useState([]);
+  _.useEffect(()=>{
+    if(window.db_getBands){
+      window.db_getBands().then(res => {
+        if (res && res.length > 0) {
+          setLocalBands(res);
+        } else if (typeof ho !== "undefined") {
+          setLocalBands(ho);
+        }
+      });
+    }
+    const hb = () => {
+      if(window.db_getBands) {
+         window.db_getBands().then(res => {
+           if (res && res.length > 0) setLocalBands(res);
+         });
+      }
+    };
+    window.addEventListener("bands-updated", hb);
+    return () => window.removeEventListener("bands-updated", hb);
+  },[]);
+
+  const[showAddBandModal,setShowAddBandModal]=_.useState(false);
+  const[showEditBandModal,setShowEditBandModal]=_.useState(false);
+  const[selectedBand,setSelectedBand]=_.useState(null);
+
+  const[bandFormName,setBandFormName]=_.useState("");
+  const[bandFormId,setBandFormId]=_.useState("");
+  const[bandFormImage,setBandFormImage]=_.useState("");
+  const[bandToDelete, setBandToDelete]=_.useState(null);
+
+  const handleOpenAddBand=()=>{
+    setSelectedBand(null);
+    setBandFormName("");
+    setBandFormId("");
+    setBandFormImage("https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=400&fit=crop");
+    setShowAddBandModal(true);
+  };
+
+  const handleOpenEditBand=(b)=>{
+    setSelectedBand(b);
+    setBandFormName(b.name);
+    setBandFormId(b.id);
+    setBandFormImage(b.image || "");
+    setShowEditBandModal(true);
+  };
+
+  const handleSaveBand=async (isEdit)=>{
+    if(!bandFormName){
+      zw.error("يرجى كتابة اسم الفرقة / Please fill Name!");
+      return;
+    }
+    const computedId = bandFormId ? bandFormId.trim() : bandFormName.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
+    const newBand = {
+      id: computedId,
+      name: bandFormName,
+      image: bandFormImage || "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=400&fit=crop"
+    };
+
+    if(window.db_saveBand){
+      const updated = await window.db_saveBand(newBand, isEdit, selectedBand ? selectedBand.name : undefined);
+      setLocalBands(updated);
+      window.dispatchEvent(new Event("bands-updated"));
+      zw.success(isEdit ? "تم تعديل الفرقة بنجاح!" : "تمت إضافة الفرقة بنجاح!");
+    }
+    if(isEdit) setShowEditBandModal(false);
+    else setShowAddBandModal(false);
+  };
+
+  const confirmDeleteBand=async (b)=>{
+    saveToHistory(t, orders);
+    setUndoAction({
+      messageAr: `تم حذف الفرقة "${b.name}"`,
+      messageEn: `Deleted band "${b.name}"`,
+      performUndo: async () => {
+        try {
+          if (window.db_saveBand) {
+            const updated = await window.db_saveBand(b, false);
+            setLocalBands(updated);
+          } else {
+            const restored = [b, ...localBands];
+            setLocalBands(restored);
+            await fetch('/api/bands', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(restored)
+            });
+          }
+          window.dispatchEvent(new Event("bands-updated"));
+          zw.success("تم استرجاع الفرقة بنجاح! / Band restored!");
+        } catch(e) {
+          zw.error("خطأ أثناء استرجاع الفرقة");
+        }
+      }
+    });
+
+    if(window.db_deleteBand){
+      await window.db_deleteBand(b.id, b.name);
+      if(window.db_getBands){
+         const latest = await window.db_getBands();
+         setLocalBands(latest);
+      }
+      window.dispatchEvent(new Event("bands-updated"));
+      zw.success("تم حذف الفرقة بنجاح / Band deleted!");
+    }
+    setBandToDelete(null);
+  };
+
+  const BandIcon = (props) => v.jsx("span", { ...props, children: "🎸" });
+
+  const [undoAction, setUndoAction] = _.useState(null);
+
+  const handleDeleteVisit = async (visitId) => {
+    const targetVisit = visits.find(v => v.id === visitId);
+    if (!targetVisit) return;
+    if (confirm("هل أنت متأكد من حذف سجل هذا الزائر؟ / Are you sure you want to delete this visitor log?")) {
+      try {
+        setUndoAction({
+          messageAr: `تم حذف سجل الزائر "${targetVisit.city}"`,
+          messageEn: `Deleted visitor log "${targetVisit.city}"`,
+          performUndo: async () => {
+            try {
+              await fetch('/api/analytics/visits', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(targetVisit)
+              });
+              if (window.loadVisits) {
+                window.loadVisits();
+              } else {
+                setVisits(prev => [targetVisit, ...prev]);
+              }
+              zw.success("تم استرجاع سجل الزائر بنجاح! / Visitor log restored!");
+            } catch(e) {
+              zw.error("خطأ أثناء استرجاع سجل الزائر");
+            }
+          }
+        });
+
+        const res = await fetch(`/api/analytics/visits/${visitId}`, { method: 'DELETE' });
+        if (res.ok) {
+          setVisits(prev => prev.filter(x => x.id !== visitId));
+          zw.success("تم حذف سجل الزائر بنجاح / Visitor log deleted successfully!");
+        } else {
+          zw.error("فشل في حذف السجل");
+        }
+      } catch(e) {
+        zw.error("خطأ في الاتصال بالخادم");
+      }
+    }
+  };
+
+  const [selectedProductIds, setSelectedProductIds] = _.useState([]);
+  const [selectedBandIds, setSelectedBandIds] = _.useState([]);
+  const [selectedOrderIds, setSelectedOrderIds] = _.useState([]);
+
+  _.useEffect(() => {
+    setSelectedProductIds([]);
+    setSelectedBandIds([]);
+    setSelectedOrderIds([]);
+  }, [s]);
+
+  const handleReorderProducts = async (index, direction) => {
+    const newList = [...localProducts];
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= newList.length) return;
+    const temp = newList[index];
+    newList[index] = newList[targetIndex];
+    newList[targetIndex] = temp;
+    setLocalProducts(newList);
+    localStorage.setItem('products', JSON.stringify(newList));
+    try {
+      await fetch('/api/products/reorder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newList)
+      });
+      window.dispatchEvent(new Event("products-updated"));
+      zw.success("تم تحديث ترتيب المنتجات! / Products reordered successfully!");
+    } catch(e) {
+      zw.error("خطأ في تحديث الترتيب");
+    }
+  };
+
+  const handleReorderBands = async (index, direction) => {
+    const newList = [...localBands];
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= newList.length) return;
+    const temp = newList[index];
+    newList[index] = newList[targetIndex];
+    newList[targetIndex] = temp;
+    setLocalBands(newList);
+    localStorage.setItem('bands', JSON.stringify(newList));
+    try {
+      await fetch('/api/bands', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newList)
+      });
+      window.dispatchEvent(new Event("bands-updated"));
+      zw.success("تم تحديث ترتيب الفرق! / Bands reordered successfully!");
+    } catch(e) {
+      zw.error("خطأ في تحديث الترتيب");
+    }
+  };
+
+  const handleBulkDeleteProducts = async () => {
+    if (selectedProductIds.length === 0) return;
+    const deletedProducts = t.filter(p => selectedProductIds.includes(p.id));
+    if (confirm(`هل أنت متأكد من حذف ${selectedProductIds.length} من المنتجات المحددة نهائياً؟ / Are you sure you want to permanently delete these ${selectedProductIds.length} products?`)) {
+      try {
+        saveToHistory(t, orders);
+        const remaining = localProducts.filter(p => !selectedProductIds.includes(p.id));
+        setLocalProducts(remaining);
+        localStorage.setItem('products', JSON.stringify(remaining));
+
+        setUndoAction({
+          messageAr: `تم حذف ${deletedProducts.length} منتجات`,
+          messageEn: `Deleted ${deletedProducts.length} products`,
+          performUndo: async () => {
+            try {
+              if (window.db_saveProduct) {
+                for (const p of deletedProducts) {
+                  await window.db_saveProduct(p, false);
+                }
+                const latest = await window.db_getProducts();
+                setProductsState(latest);
+              } else {
+                setProductsState(prev => [...deletedProducts, ...prev]);
+              }
+              window.dispatchEvent(new Event("products-updated"));
+              zw.success("تم استرجاع المنتجات بنجاح! / Products restored!");
+            } catch(e) {
+              zw.error("خطأ أثناء استرجاع المنتجات");
+            }
+          }
+        });
+
+        for (const id of selectedProductIds) {
+          await fetch('/api/products/' + id, { method: 'DELETE' });
+        }
+        setSelectedProductIds([]);
+        window.dispatchEvent(new Event("products-updated"));
+        zw.success("تم حذف المنتجات المحددة بنجاح! / Selected products deleted successfully!");
+      } catch(e) {
+        zw.error("حدث خطأ أثناء الحذف الجماعي");
+      }
+    }
+  };
+
+  const handleBulkDeleteBands = async () => {
+    if (selectedBandIds.length === 0) return;
+    const deletedBands = localBands.filter(b => selectedBandIds.includes(b.id));
+    if (confirm(`هل أنت متأكد من حذف ${selectedBandIds.length} من الفرق الموسيقية المحددة نهائياً؟ / Are you sure you want to permanently delete these ${selectedBandIds.length} bands?`)) {
+      try {
+        saveToHistory(t, orders);
+        const remaining = localBands.filter(b => !selectedBandIds.includes(b.id));
+        setLocalBands(remaining);
+        localStorage.setItem('bands', JSON.stringify(remaining));
+
+        setUndoAction({
+          messageAr: `تم حذف ${deletedBands.length} فرق`,
+          messageEn: `Deleted ${deletedBands.length} bands`,
+          performUndo: async () => {
+            try {
+              if (window.db_saveBand) {
+                for (const b of deletedBands) {
+                  await window.db_saveBand(b, false);
+                }
+                const latest = await window.db_getBands();
+                setLocalBands(latest);
+              } else {
+                const restored = [...deletedBands, ...remaining];
+                setLocalBands(restored);
+                await fetch('/api/bands', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(restored)
+                });
+              }
+              window.dispatchEvent(new Event("bands-updated"));
+              zw.success("تم استرجاع الفرق بنجاح! / Bands restored!");
+            } catch(e) {
+              zw.error("خطأ أثناء استرجاع الفرق");
+            }
+          }
+        });
+
+        await fetch('/api/bands', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(remaining)
+        });
+        setSelectedBandIds([]);
+        window.dispatchEvent(new Event("bands-updated"));
+        zw.success("تم حذف الفرق المحددة بنجاح! / Selected bands deleted successfully!");
+      } catch(e) {
+        zw.error("حدث خطأ أثناء الحذف الجماعي");
+      }
+    }
+  };
+
+  const handleBulkDeleteOrders = async () => {
+    if (selectedOrderIds.length === 0) return;
+    const deletedOrders = orders.filter(o => selectedOrderIds.includes(o.id));
+    if (confirm(`هل أنت متأكد من حذف ${selectedOrderIds.length} من الطلبات المحددة نهائياً؟ / Are you sure you want to permanently delete these ${selectedOrderIds.length} orders?`)) {
+      try {
+        saveToHistory(t, orders);
+        const remaining = orders.filter(o => !selectedOrderIds.includes(o.id));
+        setOrders(remaining);
+        localStorage.setItem('orders', JSON.stringify(remaining));
+
+        setUndoAction({
+          messageAr: `تم حذف ${deletedOrders.length} طلبات`,
+          messageEn: `Deleted ${deletedOrders.length} orders`,
+          performUndo: async () => {
+            try {
+              if (window.db_saveOrder) {
+                for (const o of deletedOrders) {
+                  await window.db_saveOrder(o);
+                }
+                const latest = await window.db_getOrders();
+                setOrders(latest);
+              } else {
+                setOrders(prev => [...deletedOrders, ...prev]);
+              }
+              window.dispatchEvent(new Event("order-placed"));
+              zw.success("تم استرجاع الطلبات بنجاح! / Orders restored!");
+            } catch(e) {
+              zw.error("خطأ أثناء استرجاع الطلبات");
+            }
+          }
+        });
+
+        for (const id of selectedOrderIds) {
+          await fetch('/api/orders/' + id, { method: 'DELETE' });
+        }
+        setSelectedOrderIds([]);
+        window.dispatchEvent(new Event("order-placed"));
+        zw.success("تم حذف الطلبات المحددة بنجاح! / Selected orders deleted successfully!");
+      } catch(e) {
+        zw.error("حدث خطأ أثناء الحذف الجماعي");
+      }
+    }
+  };
+
+  // Undo Stack logic for absolute mistake-reverting
+  const[undoStack,setUndoStack]=_.useState([]);
+  const saveToHistory=(prevProducts,prevOrders)=>{
+    setUndoStack(prev=>[...prev,{products:prevProducts||t,orders:prevOrders||orders}]);
+  };
+
+  const handleImageUploadFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      zw.error("حجم الصورة كبير جداً، يرجى اختيار صورة أقل من 8 ميغابايت");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64 = reader.result;
+      setFormImage(base64);
+      zw.success("جاري حفظ الصورة على الخادم...");
+      try {
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, base64Data: base64 })
+        });
+        if (response.ok) {
+          const resData = await response.json();
+          if (resData.url) {
+            setFormImage(resData.url);
+            zw.success("تم رفع وحفظ الصورة من الحاسوب بنجاح! 🚀");
+          }
+        } else {
+          zw.success("تم تحميل الملف محلياً بنجاح!");
+        }
+      } catch (err) {
+        zw.success("تم تحميل الملف محلياً!");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Form states
+  const[formName,setFormName]=_.useState("");
+  const[formBand,setFormBand]=_.useState("Metallica");
+  const[formPrice,setFormPrice]=_.useState("249");
+  const[formOriginalPrice,setFormOriginalPrice]=_.useState("");
+  const[formImage,setFormImage]=_.useState("");
+  const[formDescription,setFormDescription]=_.useState("");
+  const[formCategory,setFormCategory]=_.useState("Black T-Shirt");
+  const[formSizes,setFormSizes]=_.useState(["S", "M", "L", "XL", "XXL"]);
+  const[formSpecs,setFormSpecs]=_.useState("");
+
+  // Populate form for editing
+  const handleOpenEdit=(p)=>{
+    setSelectedProduct(p);
+    setFormName(p.name);
+    setFormBand(p.band);
+    setFormPrice(p.price.toString());
+    setFormOriginalPrice(p.originalPrice ? p.originalPrice.toString() : "");
+    setFormImage((p.images && p.images[0]) || "");
+    setFormDescription(p.description || "");
+    setFormCategory(p.category || "Black T-Shirt");
+    setFormSizes(p.sizes || ["S", "M", "L", "XL"]);
+    setFormSpecs((p.specifications || []).join("\n"));
+    setShowEditModal(true);
+  };
+
+  const handleOpenAdd=()=>{
+    setSelectedProduct(null);
+    setFormName("");
+    setFormBand("Metallica");
+    setFormPrice("249");
+    setFormOriginalPrice("");
+    setFormImage("https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80");
+    setFormDescription("Premium quality band merchandise. Heavyweight cotton, screen printed in Casablanca.");
+    setFormCategory("Black T-Shirt");
+    setFormSizes(["S", "M", "L", "XL", "XXL"]);
+    setFormSpecs("100% Premium Heavyweight Cotton\n240 GSM Fabric Density\nOversized / Relaxed Fit\nScreen Printed in Casablanca\nReinforced Neck Seam\nCarbon-Finish Softness");
+    setShowAddModal(true);
+  };
+
+  const handleSaveProduct=async (isEdit)=>{
+    saveToHistory(t, orders);
+    if(!formName || !formBand || !formPrice) {
+      zw.error("Please fill Name, Band and Price!");
+      return;
+    }
+
+    const priceNum=parseFloat(formPrice);
+    const origPriceNum=formOriginalPrice ? parseFloat(formOriginalPrice) : undefined;
+
+    if(isEdit && selectedProduct) {
+      const updatedP = {
+        ...selectedProduct,
+        name: formName,
+        band: formBand,
+        price: priceNum,
+        originalPrice: origPriceNum,
+        images: [formImage || "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"],
+        description: formDescription,
+        category: formCategory,
+        sizes: formSizes,
+        specifications: formSpecs.split("\n").filter(Boolean)
+      };
+      // GSE DB write
+      if(window.db_saveProduct) {
+        const updated = await window.db_saveProduct(updatedP, true);
+        setProductsState(updated);
+        zw.success("تم تحديث المنتج في قاعدة البيانات!");
+      } else {
+        const updated = t.map(p => p.id === selectedProduct.id ? updatedP : p);
+        setProductsState(updated);
+        zw.success("Product updated successfully!");
+      }
+      setShowEditModal(false);
+    } else {
+      const newP = {
+        id: "PRD_" + Date.now(),
+        name: formName,
+        band: formBand,
+        price: priceNum,
+        originalPrice: origPriceNum,
+        images: [formImage || "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=800&q=80"],
+        description: formDescription,
+        category: formCategory,
+        sizes: formSizes,
+        specifications: formSpecs.split("\n").filter(Boolean),
+        rating: 5,
+        reviewsCount: 1
+      };
+      if(window.db_saveProduct) {
+        const updated = await window.db_saveProduct(newP, false);
+         setProductsState(updated);
+         zw.success("تم إضافة المنتج بنجاح للقائمة!");
+      } else {
+         setProductsState([newP, ...t]);
+         zw.success("Product added successfully!");
+      }
+      setShowAddModal(false);
+    }
+  };
+  const handleDeleteProduct=(id)=>{
+    setProductToDelete(id);
+  };
+  const confirmDeleteProduct=async (id)=>{
+    const targetProduct = t.find(p => p.id === id);
+    if (!targetProduct) return;
+    saveToHistory(t, orders);
+    setUndoAction({
+      messageAr: `تم حذف المنتج "${targetProduct.name}"`,
+      messageEn: `Deleted product "${targetProduct.name}"`,
+      performUndo: async () => {
+        try {
+          if (window.db_saveProduct) {
+            await window.db_saveProduct(targetProduct, false);
+            const latest = await window.db_getProducts();
+            setProductsState(latest);
+          } else {
+            setProductsState(prev => [targetProduct, ...prev]);
+          }
+          window.dispatchEvent(new Event("products-updated"));
+          zw.success("تم استرجاع المنتج بنجاح! / Product restored!");
+        } catch(e) {
+          zw.error("خطأ أثناء استرجاع المنتج");
+        }
+      }
+    });
+
+    if(window.db_deleteProduct) {
+       const updated = await window.db_deleteProduct(id);
+       setProductsState(updated);
+       zw.success("تم حذف المنتج من قاعدة البيانات!");
+    } else {
+       setProductsState(t.filter(p => p.id !== id));
+       zw.success("Product deleted successfully!");
+    }
+    setProductToDelete(null);
+  };
+  const handleManageOrder = (order) => {
+    setSelectedOrder(order);
+    setTempStatus(order.status);
+    setShowOrderModal(true);
+  };
+
+  const handleUpdateOrderStatus = (status) => {
+    setTempStatus(status);
+  };
+
+  const handleSaveOrderChanges = async () => {
+    if (!selectedOrder) return;
+    saveToHistory(t, orders);
+    const updatedOrder = { ...selectedOrder, status: tempStatus };
+    try {
+      if (window.db_saveOrder) {
+         const list = await window.db_saveOrder(updatedOrder);
+         setOrders(list);
+      } else {
+         const list = orders.map(o => o.id === selectedOrder.id ? updatedOrder : o);
+         setOrders(list);
+         localStorage.setItem("orders", JSON.stringify(list));
+      }
+      zw.success("تم حفظ حالة الشحن الجديدة بنجاح!");
+      setShowOrderModal(false);
+    } catch(e) {
+      zw.error("فشل في تعديل حالة الطلب");
+    }
+  };
+
+  const handleDeleteOrder = (orderId) => {
+    setOrderToDelete(orderId);
+  };
+  const confirmDeleteOrder = async (orderId) => {
+    const targetOrder = orders.find(o => o.id === orderId);
+    if (!targetOrder) return;
+    try {
+      saveToHistory(t, orders);
+      setLastDeletedOrder(targetOrder); // Stash for legacy undo!
+      
+      setUndoAction({
+        messageAr: `تم حذف الطلب "${targetOrder.id}"`,
+        messageEn: `Deleted order "${targetOrder.id}"`,
+        performUndo: async () => {
+          try {
+            if (window.db_saveOrder) {
+               const list = await window.db_saveOrder(targetOrder);
+               setOrders(list);
+            } else {
+               const list = [targetOrder, ...orders];
+               setOrders(list);
+               localStorage.setItem("orders", JSON.stringify(list));
+            }
+            window.dispatchEvent(new Event("order-placed"));
+            zw.success("تم استرجاع الطلب بنجاح! / Order restored!");
+          } catch(e) {
+            zw.error("عفواً، فشل استرجاع الطلب");
+          }
+        }
+      });
+
+      if (window.db_deleteOrder) {
+         const list = await window.db_deleteOrder(orderId);
+         setOrders(list);
+      } else {
+         const list = orders.filter(o => o.id !== orderId);
+         setOrders(list);
+         localStorage.setItem("orders", JSON.stringify(list));
+      }
+      zw.success("تم حذف الطلب بنجاح! يمكنك استعادته بضغطة واحدة.");
+      setShowOrderModal(false);
+    } catch(e) {
+      zw.error("خطأ في حذف الطلب");
+    }
+    setOrderToDelete(null);
+  };
+
+  const handleUndoDeleteOrder = async () => {
+    if (!lastDeletedOrder) return;
+    try {
+      saveToHistory(t, orders);
+      if (window.db_saveOrder) {
+         const list = await window.db_saveOrder(lastDeletedOrder);
+         setOrders(list);
+      } else {
+         const list = [lastDeletedOrder, ...orders];
+         setOrders(list);
+         localStorage.setItem("orders", JSON.stringify(list));
+      }
+      setLastDeletedOrder(null);
+      zw.success("تم التراجع وتأكيد إرجاع الطلب الممسوح للسيستم!");
+    } catch(e) {
+       zw.error("عفواً، فشل التراجع");
+    }
+  };
+
+  const handleGlobalUndo = async () => {
+    if (undoStack.length === 0) return;
+    const previous = undoStack[undoStack.length - 1];
+    setUndoStack(prev => prev.slice(0, -1));
+
+    if (previous.products) {
+      setProductsState(previous.products);
+      localStorage.setItem('products', JSON.stringify(previous.products));
+      // Write to DB asynchronously to sync
+      if (window.db_saveProduct) {
+        for (const p of previous.products) {
+          await window.db_saveProduct(p, true).catch(() => {});
+        }
+      }
+    }
+
+    if (previous.orders) {
+      setOrders(previous.orders);
+      localStorage.setItem('orders', JSON.stringify(previous.orders));
+      // Sync back to db orders
+      if (window.db_saveOrder) {
+        for (const o of previous.orders) {
+          await window.db_saveOrder(o).catch(() => {});
+        }
+      }
+    }
+
+    zw.success("↩ تم التراجع واستعادة الحالة السابقة بنجاح!");
+  };
+  const uniqueBandsList = _.useMemo(() => {
+    const bandsSet = new Set();
+    t.forEach(p => {
+      if (p && p.band) bandsSet.add(p.band.trim());
+    });
+    return Array.from(bandsSet);
+  }, [t]);
+
+  const uniqueCategories = _.useMemo(() => {
+    const catsSet = new Set();
+    t.forEach(p => {
+      if (p && p.category) catsSet.add(p.category.trim());
+    });
+    return Array.from(catsSet);
+  }, [t]);
+
+  const uniqueCities = _.useMemo(() => {
+    const citiesSet = new Set();
+    (orders || []).forEach(o => {
+      if (o && o.city) citiesSet.add(o.city.trim());
+    });
+    return Array.from(citiesSet);
+  }, [orders]);
+
+  const filteredProducts = t.filter(p => {
+    const activeSearch = productSearch || searchQuery;
+    const matchesSearch = !activeSearch || 
+      (p.name || '').toLowerCase().includes(activeSearch.toLowerCase()) || 
+      (p.band || '').toLowerCase().includes(activeSearch.toLowerCase()) ||
+      (p.category || '').toLowerCase().includes(activeSearch.toLowerCase());
+    
+    const matchesBand = !productBandFilter || p.band === productBandFilter;
+    const matchesCategory = !productCategoryFilter || p.category === productCategoryFilter;
+    
+    return matchesSearch && matchesBand && matchesCategory;
+  });
+
+  const filteredOrders = (orders || []).filter(o => {
+    if (!o) return false;
+    const activeSearch = orderSearch || searchQuery;
+    const cust = o.customer ? String(o.customer).toLowerCase() : '';
+    const phone = o.phone ? String(o.phone).toLowerCase() : '';
+    const oid = o.id ? String(o.id).toLowerCase() : '';
+    
+    const matchesSearch = !activeSearch || 
+      cust.includes(activeSearch.toLowerCase()) || 
+      phone.includes(activeSearch.toLowerCase()) || 
+      oid.includes(activeSearch.toLowerCase());
+    
+    const matchesCity = !orderCityFilter || (o.city && o.city.toLowerCase() === orderCityFilter.toLowerCase());
+    const matchesStatus = !orderStatusFilter || o.status === orderStatusFilter;
+    
+    return matchesSearch && matchesCity && matchesStatus;
+  });
+
+  // Statistics
+  const totalRev = orders.filter(o => o.status === "delivered" || o.status === "shipped")
+                        .reduce((sum, o) => sum + o.total, 0);
+
+  const stats = [
+    {label: "Total Revenue", value: totalRev ? totalRev.toString() + " MAD" : "0 MAD", icon: k2, color: "text-green-500", trend: "الطلبات المستلمة"},
+    {label: "Total Orders", value: orders.length.toString(), icon: $a, color: "text-red-500", trend: orders.filter(o=>o.status==='pending').length + " معلق"},
+    {label: "Active Products", value: t.length.toString(), icon: A0, color: "text-blue-500", trend: "بجميع التصنيفات"},
+    {label: "Total Customers", value: new Set(orders.map(o => o.customer)).size.toString(), icon: U2, color: "text-purple-500", trend: "زبون حقيقي"}
+  ];
+
+  // MODAL RENDER FOR ADD/EDIT
+  const renderProductModal = (isEditMode) => {
+    return v.jsx(ye.div, {
+      initial: {opacity:0},
+      animate: {opacity:1},
+      className: "fixed inset-0 bg-black/90 backdrop-blur-xl z-[200] overflow-y-auto p-4 md:p-10 flex justify-center items-start font-inter",
+      children: v.jsxs(ye.div, {
+        initial: {scale:0.95, y:20},
+        animate: {scale:1, y:0},
+        className: "bg-zinc-950 border border-white/10 rounded-[2rem] w-full max-w-2xl shadow-2xl flex flex-col text-white my-auto",
+        children: [
+          v.jsxs("div", {
+            className: "p-6 border-b border-white/5 flex justify-between items-center bg-zinc-900/40 shrink-0",
+            children: [
+              v.jsx("h2", {
+                className: "text-lg md:text-xl font-clash font-bold uppercase tracking-tight",
+                children: isEditMode ? "Modify Product Details" : "Introduce New Product"
+              }),
+              v.jsx("button", {
+                onClick: () => isEditMode ? setShowEditModal(false) : setShowAddModal(false),
+                className: "text-zinc-500 hover:text-white transition-colors text-xs font-black",
+                children: "CLOSE"
+              })
+            ]
+          }),
+          v.jsxs("div", {
+            className: "p-6 md:p-8 space-y-6",
+            children: [
+              v.jsxs("div", {
+                className: "grid grid-cols-2 gap-4",
+                children: [
+                  v.jsxs("div", {
+                    className: "space-y-2",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Product Name"}),
+                      v.jsx("input", {
+                        type: "text",
+                        value: formName,
+                        onChange: e => setFormName(e.target.value),
+                        placeholder: "e.g. Master of Puppets Tee",
+                        className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                      })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "space-y-2",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Band Name"}),
+                      v.jsx("select", {
+                        value: formBand,
+                        onChange: e => setFormBand(e.target.value),
+                        className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white",
+                        children: (localBands.length > 0 ? localBands : (typeof ho !== "undefined" ? ho : [])).map(b => v.jsx("option", {value: b.name, children: b.name}, b.id))
+                      })
+                    ]
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "grid grid-cols-2 gap-4",
+                children: [
+                  v.jsxs("div", {
+                    className: "space-y-2",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Price (MAD)"}),
+                      v.jsx("input", {
+                        type: "number",
+                        value: formPrice,
+                        onChange: e => setFormPrice(e.target.value),
+                        placeholder: "e.g. 249",
+                        className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                      })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "space-y-2",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Compare Price (MAD, Optional)"}),
+                      v.jsx("input", {
+                        type: "number",
+                        value: formOriginalPrice,
+                        onChange: e => setFormOriginalPrice(e.target.value),
+                        placeholder: "e.g. 320",
+                        className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                      })
+                    ]
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "grid grid-cols-2 gap-4",
+                children: [
+                  v.jsxs("div", {
+                    className: "space-y-2",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Image URL / رابط الصورة"}),
+                      v.jsx("input", {
+                        type: "text",
+                        value: formImage,
+                        onChange: e => setFormImage(e.target.value),
+                        placeholder: "Enter HTTPS Image Link",
+                        className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                      })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "space-y-2 flex flex-col justify-end",
+                    children: [
+                      v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Or Local Upload / أو ارفع من الحاسوب"}),
+                      v.jsxs("label", {
+                        className: "flex items-center justify-center gap-2 bg-red-600/10 hover:bg-red-600/20 border border-red-500/20 text-red-500 hover:text-red-400 font-bold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition-all active:scale-95 text-center h-[38px] w-full",
+                        children: [
+                          "📁 اختر ملف صورة / Upload from PC",
+                          v.jsx("input", {
+                            type: "file",
+                            accept: "image/*",
+                            onChange: handleImageUploadFile,
+                            className: "hidden"
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Category"}),
+                  v.jsx("input", {
+                    type: "text",
+                    value: formCategory,
+                    onChange: e => setFormCategory(e.target.value),
+                    placeholder: "e.g. Black T-Shirt",
+                    className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Sizes"}),
+                  v.jsx("div", {
+                    className: "flex gap-2",
+                    children: ["S", "M", "L", "XL", "XXL"].map(sz => {
+                      const active = formSizes.includes(sz);
+                      return v.jsx("button", {
+                        onClick: () => {
+                          if (active) setFormSizes(formSizes.filter(x => x !== sz));
+                          else setFormSizes([...formSizes, sz]);
+                        },
+                        className: "px-4 py-2 border rounded-xl text-xs font-black transition-all " + (active ? "bg-red-600 border-red-600 text-white" : "bg-zinc-900 border-white/5 text-zinc-500 hover:text-white"),
+                        children: sz
+                      }, sz);
+                    })
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Description"}),
+                  v.jsx("textarea", {
+                    value: formDescription,
+                    onChange: e => setFormDescription(e.target.value),
+                    rows: 2,
+                    className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Specifications"}),
+                  v.jsx("textarea", {
+                    value: formSpecs,
+                    onChange: e => setFormSpecs(e.target.value),
+                    rows: 3,
+                    placeholder: "One spec per line",
+                    className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"
+                  })
+                ]
+              })
+            ]
+          }),
+          v.jsxs("div", {
+            className: "p-6 border-t border-white/5 bg-zinc-905/30 flex gap-4 justify-end",
+            children: [
+              v.jsx("button", {
+                onClick: () => isEditMode ? setShowEditModal(false) : setShowAddModal(false),
+                className: "px-6 py-3 bg-zinc-900 border border-white/5 rounded-xl text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-white",
+                children: "Cancel"
+              }),
+              v.jsx("button", {
+                onClick: () => handleSaveProduct(isEditMode),
+                className: "px-8 py-3 bg-red-600 rounded-xl text-xs font-black uppercase tracking-widest text-white hover:bg-red-700 transition-all shadow-lg shadow-red-600/25",
+                children: isEditMode ? "Update" : "Add Product"
+              })
+            ]
+          })
+        ]
+      })
+    });
+  };
+
+  const renderBandModal = (isEditMode) => {
+    const handleBandImageFile = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        zw.error("حجم الصورة كبير جداً! الحد الأقصى هو 2 ميجابايت / Size exceeds 2MB limit!");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64 = reader.result;
+        setBandFormImage(base64);
+        zw.success("جاري حفظ الصورة... / Saving image...");
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, base64Data: base64 })
+          });
+          if (response.ok) {
+            const resData = await response.json();
+            if (resData.url) {
+              setBandFormImage(resData.url);
+              zw.success("تم رفع الصورة بنجاح! / Image uploaded! 🚀");
+            }
+          }
+        } catch (err) {
+          console.error("Upload error:", err);
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    return v.jsx(ye.div, {
+      initial: {opacity:0},
+      animate: {opacity:1},
+      className: "fixed inset-0 bg-black/90 backdrop-blur-xl z-[200] overflow-y-auto p-4 md:p-10 flex justify-center items-start font-inter",
+      children: v.jsxs(ye.div, {
+        initial: {scale:0.95, y:20},
+        animate: {scale:1, y:0},
+        className: "bg-zinc-950 border border-white/10 rounded-[2rem] w-full max-w-xl shadow-2xl flex flex-col text-white my-auto",
+        children: [
+          v.jsxs("div", {
+            className: "p-6 border-b border-white/5 flex justify-between items-center bg-zinc-900/40 shrink-0",
+            children: [
+              v.jsx("h2", {
+                className: "text-lg md:text-xl font-clash font-bold uppercase tracking-tight",
+                children: isEditMode ? "Modify Band Details" : "Add Brand New Band"
+              }),
+              v.jsx("button", {
+                onClick: () => isEditMode ? setShowEditBandModal(false) : setShowAddBandModal(false),
+                className: "text-zinc-500 hover:text-white transition-colors text-xs font-black",
+                children: "CLOSE"
+              })
+            ]
+          }),
+          v.jsxs("div", {
+            className: "p-6 md:p-8 space-y-6",
+            children: [
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Band Name / اسم الفرقة"}),
+                  v.jsx("input", {
+                    type: "text",
+                    value: bandFormName,
+                    onChange: e => setBandFormName(e.target.value),
+                    placeholder: "e.g. Led Zeppelin",
+                    className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-2",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Slug / المعرّف (e.g. led-zeppelin)"}),
+                  v.jsx("input", {
+                    type: "text",
+                    value: bandFormId,
+                    onChange: e => setBandFormId(e.target.value),
+                    disabled: isEditMode,
+                    placeholder: "Leave empty to auto-slug",
+                    className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white disabled:opacity-50"
+                  })
+                ]
+              }),
+              v.jsxs("div", {
+                className: "space-y-3",
+                children: [
+                  v.jsx("label", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "Band Image / صورة الفرقة"}),
+                  v.jsxs("div", {
+                    className: "flex gap-4 items-center",
+                    children: [
+                      v.jsx("img", {
+                        src: bandFormImage || "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&h=400&fit=crop",
+                        className: "w-16 h-16 rounded-full object-cover border border-white/10 shrink-0"
+                      }),
+                      v.jsxs("div", {
+                        className: "flex-grow space-y-2",
+                        children: [
+                          v.jsx("input", {
+                            type: "text",
+                            value: bandFormImage,
+                            onChange: e => setBandFormImage(e.target.value),
+                            placeholder: "Image URL / رابط الصورة",
+                            className: "w-full bg-zinc-900 border border-white/5 rounded-xl px-4 py-3 text-xs outline-none focus:border-red-600 transition-all text-white"
+                          }),
+                          v.jsxs("label", {
+                            className: "inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl text-[10px] font-bold uppercase tracking-wider text-white cursor-pointer transition-all",
+                            children: [
+                              v.jsx("span", {children: "Upload Image"}),
+                              v.jsx("input", {
+                                type: "file",
+                                accept: "image/*",
+                                onChange: handleBandImageFile,
+                                className: "hidden"
+                              })
+                            ]
+                          })
+                        ]
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          }),
+          v.jsxs("div", {
+            className: "p-6 border-t border-white/5 flex justify-end gap-3 bg-zinc-900/40 shrink-0",
+            children: [
+              v.jsx("button", {
+                onClick: () => isEditMode ? setShowEditBandModal(false) : setShowAddBandModal(false),
+                className: "px-6 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-all",
+                children: "Cancel"
+              }),
+              v.jsx("button", {
+                onClick: () => handleSaveBand(isEditMode),
+                className: "px-8 py-3 bg-red-600 rounded-xl text-xs font-black uppercase tracking-widest text-white hover:bg-red-700 transition-all shadow-lg shadow-red-600/25",
+                children: isEditMode ? "Update" : "Add Band"
+              })
+            ]
+          })
+        ]
+      })
+    });
+  };
+
+  // MODAL RENDER FOR ORDER DETAIL
+  const renderOrderModal = () => {
+    if(!selectedOrder) return null;
+    const items = selectedOrder.items || [];
+    return v.jsx(ye.div, {
+      initial: {opacity:0},
+      animate: {opacity:1},
+      className: "fixed inset-0 bg-black/90 backdrop-blur-xl z-[200] overflow-y-auto p-4 md:p-10 flex justify-center items-start font-inter",
+      children: v.jsxs(ye.div, {
+        initial: {scale:0.95, y:20},
+        animate: {scale:1, y:0},
+        className: "bg-zinc-950 border border-white/10 rounded-[2rem] w-full max-w-2xl shadow-2xl flex flex-col text-white my-auto",
+        children: [
+          // Header
+          v.jsxs("div", {
+            className: "flex justify-between items-center border-b border-white/5 p-4 md:p-5 shrink-0",
+            children: [
+              v.jsxs("div", {
+                className: "space-y-1",
+                children: [
+                   v.jsx("span", {className: "text-[10px] font-black text-red-600 uppercase bg-red-600/10 px-2.5 py-1 rounded-md tracking-wider", children: selectedOrder.id}),
+                   v.jsx("h2", {className: "text-lg md:text-xl font-clash font-black uppercase tracking-tight", children: "تفاصيل وإدارة الطلب"})
+                ]
+              }),
+              v.jsx("button", {
+                onClick: () => setShowOrderModal(false),
+                className: "text-zinc-500 hover:text-white transition-colors text-xs font-black tracking-widest",
+                children: "إغلاق"
+              })
+            ]
+          }),
+
+          // Scrollable Content
+          v.jsxs("div", {
+            className: "p-4 md:p-6 space-y-4",
+            children: [
+              // Delivery Status Indicator
+              v.jsxs("div", {
+                className: "grid grid-cols-2 gap-4 pb-4 border-b border-white/5",
+                children: [
+                  v.jsxs("div", {
+                    className: "bg-zinc-900/40 border border-white/5 rounded-2xl p-4",
+                    children: [
+                      v.jsx("p", {className: "text-[10px] font-bold uppercase text-zinc-500 tracking-wider mb-1", children: "حالة الدفع والشحن الحالية"}),
+                      v.jsx("span", {
+                        className: 'text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full inline-block ' + 
+                          (selectedOrder.status === 'delivered' 
+                            ? 'bg-green-500/10 text-green-500' 
+                            : selectedOrder.status === 'shipped' 
+                              ? 'bg-blue-500/10 text-blue-500' 
+                              : 'bg-orange-500/10 text-orange-400'),
+                        children: selectedOrder.status
+                      })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "bg-zinc-900/40 border border-white/5 rounded-2xl p-4",
+                    children: [
+                      v.jsx("p", {className: "text-[10px] font-bold uppercase text-zinc-500 tracking-wider mb-1", children: "المجموع الكلي للطلب"}),
+                      v.jsxs("p", {className: "text-lg font-black font-clash text-red-600", children: [selectedOrder.total, " MAD"]})
+                    ]
+                  })
+                ]
+              }),
+
+              // Customer Info Block
+              v.jsxs("div", {
+                className: "space-y-3 bg-zinc-900/30 border border-white/5 rounded-2xl p-4",
+                children: [
+                  v.jsx("h4", {className: "text-[11px] font-black uppercase tracking-widest text-zinc-400 border-b border-white/5 pb-2", children: "معلومات الزبون والطلب"}),
+                  v.jsxs("div", {
+                    className: "grid grid-cols-1 md:grid-cols-2 gap-3 text-xs",
+                    children: [
+                      v.jsxs("div", {
+                        children: [v.jsx("span", {className: "text-zinc-500 font-bold block mb-1", children: "الزبون:"}), v.jsx("span", {className: "text-white font-black uppercase text-sm", children: selectedOrder.customer})]
+                      }),
+                      v.jsxs("div", {
+                        children: [
+                          v.jsx("span", {className: "text-zinc-500 font-bold block mb-1", children: "الهاتف:"}), 
+                          v.jsx("a", {href: 'tel:' + selectedOrder.phone, className: "text-red-500 font-black text-sm hover:underline", children: selectedOrder.phone || "غير متوفر"})
+                        ]
+                      }),
+                      v.jsxs("div", {
+                        children: [v.jsx("span", {className: "text-zinc-500 font-bold block mb-1", children: "المدينة:"}), v.jsx("span", {className: "text-white font-black text-sm", children: selectedOrder.city})]
+                      }),
+                      v.jsxs("div", {
+                        children: [v.jsx("span", {className: "text-zinc-500 font-bold block mb-1", children: "تاريخ الطلب:"}), v.jsx("span", {className: "text-white font-black text-sm", children: selectedOrder.date})]
+                      })
+                    ]
+                  }),
+                  v.jsxs("div", {
+                    className: "pt-2 border-t border-white/5",
+                    children: [
+                      v.jsx("span", {className: "text-zinc-500 text-xs font-bold block mb-1", children: "العنوان الكامل للشحن:"}), 
+                      v.jsx("div", {className: "text-zinc-300 font-medium bg-zinc-950/60 p-3 rounded-xl border border-white/5 text-xs whitespace-pre-wrap leading-relaxed", children: selectedOrder.address || "غير متوفر"})
+                    ]
+                  })
+                ]
+              }),
+
+              // Items Ordered Block
+              v.jsxs("div", {
+                className: "space-y-3",
+                children: [
+                  v.jsx("h4", {className: "text-[11px] font-black uppercase tracking-widest text-zinc-400", children: "المنتجات المطوبة"}),
+                  items.length === 0 
+                    ? v.jsx("p", {className: "text-zinc-600 text-xs italic bg-zinc-900/10 p-4 rounded-xl text-center", children: "لا توجد تفاصيل المنتجات لهذا الطلب القديم"})
+                    : v.jsx("div", {
+                        className: "space-y-2 max-h-[160px] overflow-y-auto pr-1",
+                        children: items.map((it, idx) => v.jsxs("div", {
+                          className: "flex items-center justify-between p-3 bg-zinc-900/40 border border-white/5 rounded-2xl hover:border-white/10 transition-all",
+                          children: [
+                            v.jsxs("div", {
+                              className: "flex items-center gap-3",
+                              children: [
+                                it.image ? v.jsx("img", {src: it.image, className: "w-10 h-10 object-cover rounded-xl border border-white/5", alt: ""}) : v.jsx("div", {className: "w-10 h-10 bg-zinc-800 rounded-xl flex items-center justify-center", children: v.jsx(A0, {size: 16, className: "text-zinc-600"})}),
+                                v.jsxs("div", {
+                                  children: [
+                                    v.jsx("h5", {className: "text-xs font-bold uppercase text-white line-clamp-1", children: it.name}),
+                                    v.jsxs("p", {className: "text-[10px] text-zinc-500 font-medium", children: [it.band || "", " | المقاس: ", it.size || "Free"]})
+                                  ]
+                                })
+                              ]
+                            }),
+                            v.jsxs("div", {
+                              className: "text-right",
+                              children: [
+                                v.jsxs("p", {className: "text-xs font-bold text-white", children: [it.price, " MAD"]}),
+                                v.jsxs("p", {className: "text-[10px] text-zinc-500", children: ["الكمية: ", it.quantity]})
+                              ]
+                            })
+                          ]
+                        }, idx))
+                      })
+                ]
+              }),
+
+              // Update Cargo Status Buttons
+              v.jsxs("div", {
+                className: "space-y-3 pt-2",
+                children: [
+                  v.jsx("p", {className: "text-[10px] font-black uppercase tracking-widest text-zinc-500", children: "تحديث حالة الشحن والطلب"}),
+                  v.jsxs("div", {
+                    className: "grid grid-cols-3 gap-2",
+                    children: [
+                      v.jsx("button", {
+                        onClick: () => handleUpdateOrderStatus("pending"),
+                        className: 'py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ' + 
+                          (tempStatus === "pending"
+                            ? "bg-orange-500/20 text-orange-400 border-orange-500/50 shadow-[0_4px_20px_rgba(249,115,22,0.15)]"
+                            : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-orange-600/10 hover:text-white"),
+                        children: "معلق (Pending)"
+                      }),
+                      v.jsx("button", {
+                        onClick: () => handleUpdateOrderStatus("shipped"),
+                        className: 'py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ' + 
+                          (tempStatus === "shipped"
+                            ? "bg-blue-500/20 text-blue-400 border-blue-500/50 shadow-[0_4px_20px_rgba(59,130,246,0.15)]"
+                            : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-blue-600/10 hover:text-white"),
+                        children: "مشحون (Shipped)"
+                      }),
+                      v.jsx("button", {
+                        onClick: () => handleUpdateOrderStatus("delivered"),
+                        className: 'py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ' + 
+                          (tempStatus === "delivered"
+                            ? "bg-green-500/20 text-green-400 border-green-500/50 shadow-[0_4px_20px_rgba(34,197,94,0.15)]"
+                            : "bg-zinc-900/50 text-zinc-400 border-white/5 hover:bg-green-600/10 hover:text-white"),
+                        children: "مستلم (Delivered)"
+                      })
+                    ]
+                  })
+                ]
+              })
+            ]
+          }),
+
+          // Footer Action Buttons
+          v.jsxs("div", {
+            className: "flex gap-3 justify-between items-center bg-zinc-950 border-t border-white/5 p-4 md:p-5 shrink-0",
+            children: [
+              v.jsx("button", {
+                onClick: () => handleDeleteOrder(selectedOrder.id),
+                className: "px-4 py-3 bg-red-950/20 border border-red-500/20 rounded-xl text-[10px] font-black uppercase tracking-wider text-red-500 hover:bg-red-600 hover:text-white transition-all",
+                children: "حذف الطلب"
+              }),
+              v.jsxs("div", {
+                className: "flex gap-2",
+                children: [
+                  v.jsx("button", {
+                    onClick: () => setShowOrderModal(false),
+                    className: "px-5 py-3.5 bg-zinc-900 border border-white/5 rounded-xl text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-white transition-all",
+                    children: "إلغاء"
+                  }),
+                  v.jsx("button", {
+                    onClick: handleSaveOrderChanges,
+                    className: "px-6 py-3.5 bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/20 rounded-xl text-[10px] font-black uppercase tracking-wider text-white transition-all active:scale-95",
+                    children: "حفظ التغييرات"
+                  })
+                ]
+              })
+            ]
+          })
+        ]
+      })
+    });
+  };
+
+  const renderConfirmModal = (title, message, onConfirm, onCancel) => {
+    return v.jsx(ye.div, {
+      initial: {opacity:0},
+      animate: {opacity:1},
+      className: "fixed inset-0 bg-black/85 backdrop-blur-md z-[210] flex items-center justify-center p-4 font-inter",
+      children: v.jsxs(ye.div, {
+        initial: {scale:0.95, y:20},
+        animate: {scale:1, y:0},
+        className: "bg-zinc-950 border border-white/10 rounded-[2rem] w-full max-w-md shadow-2xl p-6 text-white text-center space-y-6",
+        children: [
+          v.jsxs("div", {
+            className: "space-y-2",
+            children: [
+              v.jsx("p", { className: "text-2xl", children: "⚠️" }),
+              v.jsx("h3", { className: "text-lg md:text-xl font-bold font-clash uppercase tracking-tight", children: title }),
+              v.jsx("p", { className: "text-zinc-400 text-xs leading-relaxed", children: message })
+            ]
+          }),
+          v.jsxs("div", {
+            className: "flex gap-3 justify-center pt-2",
+            children: [
+              v.jsx("button", {
+                onClick: onCancel,
+                className: "px-5 py-2.5 bg-zinc-900 border border-white/5 rounded-xl text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-all cursor-pointer",
+                children: "إلغاء / Cancel"
+              }),
+              v.jsx("button", {
+                onClick: onConfirm,
+                className: "px-6 py-2.5 bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/20 rounded-xl text-xs font-black uppercase tracking-wider text-white transition-all active:scale-95 cursor-pointer",
+                children: "نعم، حذف / Delete"
+              })
+            ]
+          })
+        ]
+      })
+    });
+  };
+
+  return v.jsxs("div",{className:"min-h-screen bg-[#050505] text-white flex font-inter",children:[
+    v.jsxs("aside",{className:"w-16 md:w-64 border-r border-white/5 bg-zinc-950 p-3 md:p-6 flex flex-col shrink-0 fixed h-full z-20 top-0 bottom-0 left-0 transition-all duration-300",children:[
+      v.jsxs("div",{className:"flex items-center gap-3 mb-6 md:mb-12 justify-center md:justify-start",children:[v.jsx("img",{src:"https://i.ibb.co/pjyPzsXH/Your-paragraph-text-2.png",className:"h-6 md:h-8 w-auto block shrink-0",alt:"Logo"}),v.jsx("span",{className:"text-[10px] font-black uppercase tracking-[0.2em] text-red-600 bg-red-600/10 px-2 py-1 rounded hidden md:inline-block shrink-0",children:"Admin"})]}),
+      v.jsxs("nav",{className:"space-y-2 flex-grow",children:[
+        [{id:"dashboard",label:"Dashboard",icon:S2},{id:"products",label:"Inventory",icon:A0},{id:"orders",label:"Orders",icon:$a},{id:"bands",label:"Bands",icon:BandIcon},{id:"content",label:"Content Manager",icon:ContentIcon}].map(d=>v.jsxs("button",{onClick:()=>a(d.id),className:`w-full flex items-center justify-center md:justify-start gap-3 p-3 md:px-4 md:py-3 rounded-xl text-sm font-bold transition-all ${s===d.id?"bg-red-600 text-white shadow-lg shadow-red-600/20":"text-zinc-500 hover:text-white hover:bg-white/5"}`,children:[v.jsx(d.icon,{size:18, className:"shrink-0"}),v.jsx("span",{className:"hidden md:inline",children:d.label})]},d.id)),
+        undoStack.length > 0 && v.jsxs("button", {
+          onClick: handleGlobalUndo,
+          className: "w-full flex items-center justify-center md:justify-between p-3 md:px-4 md:py-3 rounded-xl text-xs font-black transition-all bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 text-amber-500 underline decoration-wavy cursor-pointer animate-pulse mt-4",
+          children: [
+            v.jsxs("span", { className: "flex items-center gap-2", children: [v.jsx("span",{className:"shrink-0",children:"↩"}), v.jsx("span",{className:"hidden md:inline",children:"تراجع / Undo Action"})] }),
+            v.jsx("span", { className: "bg-amber-500/20 px-2 py-0.5 rounded-full text-[10px] hidden md:inline", children: undoStack.length })
+          ]
+        })
+      ]}),
+      v.jsxs("button",{onClick:()=> setShowResetConfirm(true),className:"w-full mb-2 py-2.5 bg-red-600/10 border border-red-500/10 hover:border-red-500 hover:bg-red-600 text-red-500 hover:text-white rounded-xl text-[8px] md:text-[9px] font-black uppercase tracking-widest transition-all truncate text-center flex items-center justify-center gap-1",children:[v.jsx("span",{className:"inline md:hidden",children:"🔄"}), v.jsx("span",{className:"hidden md:inline",children:"إعادة تهيئة / Reset DB"})]}),
+      v.jsxs("button",{onClick:i,className:"w-full py-3 border border-white/5 rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest text-zinc-500 hover:text-white transition-all text-center flex items-center justify-center gap-1",children:[v.jsx("span",{className:"inline md:hidden",children:"🚪"}), v.jsx("span",{className:"hidden md:inline",children:"Exit Panel"})]})
+    ]}),
+    v.jsxs("main",{className:"flex-grow ml-16 md:ml-64 p-4 md:p-10 w-full max-w-7xl mx-auto space-y-10 overflow-x-hidden",children:[
+      v.jsx("div", { className: "text-[120px] text-center w-full bg-blue-900/20 py-10 rounded-2xl border-4 border-red-500 my-10", children: "🇺🇸 TEST FLAG 🇺🇸" }),
+        lastDeletedOrder && v.jsx(ye.div, {
+          initial: { opacity: 0, y: -20 },
+          animate: { opacity: 1, y: 0 },
+          exit: { opacity: 0, scale: 0.95 },
+          className: "bg-red-950/20 border border-red-500/20 rounded-[2rem] p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl backdrop-blur-md mb-6 relative z-30",
+          children: [
+            v.jsxs("div", {
+              className: "flex items-center gap-4",
+              children: [
+                v.jsx("div", {
+                  className: "w-10 h-10 rounded-xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 font-bold",
+                  children: "⚠️"
+                }),
+                v.jsxs("div", {
+                  className: "space-y-1",
+                  children: [
+                    v.jsxs("h4", { className: "text-xs font-black uppercase text-white tracking-wide", children: ["تم حذف الطلب ", v.jsx("span", { className: "text-red-500 underline decoration-wavy", children: lastDeletedOrder.id })] }),
+                    v.jsxs("p", { className: "text-[10px] text-zinc-400 font-medium", children: ["الزبون: ", lastDeletedOrder.customer, " | المجموع الكلي: ", lastDeletedOrder.total, " MAD"] })
+                  ]
+                })
+              ]
+            }),
+            v.jsxs("div", {
+              className: "flex items-center gap-3 w-full md:w-auto justify-end",
+              children: [
+                v.jsx("button", {
+                  onClick: handleUndoDeleteOrder,
+                  className: "px-5 py-3 bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/20 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer",
+                  children: "تراجع عن مسح الطلب / Undo Delete"
+                }),
+                v.jsx("button", {
+                  onClick: () => setLastDeletedOrder(null),
+                  className: "px-4 py-3 bg-zinc-900 border border-white/5 text-zinc-400 hover:text-white rounded-xl text-[10px] font-bold transition-all cursor-pointer",
+                  children: "تجاهل"
+                })
+              ]
+            })
+          ]
+        }),
+      v.jsxs("header",{className:"flex justify-between items-center mb-12",children:[
+        v.jsxs("div",{children:[v.jsx("h1",{className:"text-3xl font-clash font-bold uppercase tracking-tighter mb-1",children:s==="dashboard"?"Overview":s==="products"?"Product Vault":s==="orders"?"Command Center":s==="bands"?"Bands Directory":"Site Content Manager"}),v.jsx("p",{className:"text-zinc-500 text-xs font-bold uppercase tracking-widest",children:"Welcome back, Commander"})]}),
+        v.jsxs("div",{className:"flex items-center gap-4",children:[
+          v.jsxs("div",{className:"relative",children:[
+            v.jsx(yd,{className:"absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500",size:16}),
+            v.jsx("input",{type:"text",placeholder:"Search...",value:searchQuery,onChange:e=>setSearchQuery(e.target.value),className:"bg-zinc-900 border border-white/5 rounded-full py-2.5 pl-12 pr-6 text-xs outline-none focus:border-red-600 transition-all w-64"})
+          ]}),
+          v.jsx("div",{className:"w-10 h-10 bg-red-600 rounded-full flex items-center justify-center font-black text-xs shadow-lg",children:"AD"})
+        ]})
+      ]}),
+      v.jsxs(hn,{mode:"wait",children:[
+        s==="dashboard"&&v.jsxs(ye.div,{initial:{opacity:0,y:20},animate:{opacity:1,y:0},exit:{opacity:0,y:-20},className:"space-y-10",children:[
+          v.jsxs("div",{className:"bg-gradient-to-r from-red-600/10 to-transparent p-8 rounded-[2rem] border border-white/5 space-y-6 relative overflow-hidden",children:[
+            v.jsxs("div",{className:"relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6",children:[
+              v.jsxs("div",{className:"space-y-2",children:[
+                v.jsxs("div",{className:"flex items-center gap-2",children:[
+                  v.jsx("span",{className:"text-red-500 animate-pulse text-xl",children:"⚡"}),
+                  v.jsx("h2",{className:"text-sm md:text-base font-clash font-bold uppercase tracking-wider text-red-600",children:"محركات البحث والفلترة والتحكم المتقدمة — لوحة القيادة"})
+                ]}),
+                v.jsx("p",{className:"text-[11px] text-zinc-400 font-bold uppercase tracking-wider",children:"Control Panel - Advanced Search, Filtering and Database Query Center"}),
+                v.jsx("p",{className:"text-[11px] text-zinc-500 font-medium leading-relaxed max-w-4xl",children:"تم دمج وتفعيل محرك البحث الخارق وجرد جميع المنتجات والطلبيات والشركاء والموسيقى مع فلاتر ذكية فورية تبحث بالاسم، المدينة، رقم الهاتف ورمز التتبع."})
+              ]}),
+              v.jsxs("div",{className:"flex flex-wrap gap-3 w-full xl:w-auto",children:[
+                v.jsxs("button",{onClick:()=>a("products"),className:"flex items-center gap-2.5 px-6 py-4 bg-red-600 hover:bg-red-700 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer shadow-lg shadow-red-600/20",children:[
+                  v.jsx("span",{className:"text-xs",children:"📦"}),
+                  v.jsx("span",{children:"فلترة وجرد المخزون / Product Search & Vault"})
+                ]}),
+                v.jsxs("button",{onClick:()=>a("orders"),className:"flex items-center gap-2.5 px-6 py-4 bg-zinc-900 hover:bg-zinc-800 border border-white/5 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer",children:[
+                  v.jsx("span",{className:"text-xs",children:"📋"}),
+                  v.jsx("span",{children:"تتبع وتصفية الطلبات / Order command Center"})
+                ]})
+              ]})
+            ]})
+          ]}),
+          v.jsx("div",{className:"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",children:stats.map((d,m)=>v.jsx("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-[2rem] relative overflow-hidden group hover:border-red-600/30 transition-all",children:v.jsxs("div",{className:"relative z-10",children:[
+            v.jsxs("div",{className:"flex justify-between items-start mb-4",children:[v.jsx("div",{className:`p-3 rounded-2xl bg-zinc-950 border border-white/5 ${d.color}`,children:v.jsx(d.icon,{size:20})}),v.jsx("span",{className:"text-[10px] font-black text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full",children:d.trend})]}),
+            v.jsx("p",{className:"text-zinc-500 text-[10px] font-bold uppercase tracking-widest mb-1",children:d.label}),
+            v.jsx("h3",{className:"text-xl font-bold font-clash",children:d.value})
+          ]})},m))}),
+          v.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-3 gap-8",children:[
+            v.jsxs("div",{className:"lg:col-span-2 bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8",children:[
+              v.jsxs("div",{className:"flex justify-between items-center mb-8",children:[v.jsx("h3",{className:"text-sm font-black uppercase tracking-widest",children:"Recent Orders"}),v.jsx("button",{className:"text-red-600 text-[10px] font-black uppercase tracking-widest hover:underline",children:"View All"})]}),
+              v.jsx("div",{className:"space-y-4",children:orders.map(d=>v.jsxs("div",{className:"flex items-center justify-between p-4 bg-zinc-950 rounded-2xl border border-white/5 group hover:border-white/10 transition-all",children:[
+                v.jsxs("div",{className:"flex items-center gap-4",children:[
+                  v.jsx("div",{className:"w-10 h-10 bg-zinc-900 rounded-xl flex items-center justify-center",children:v.jsx($a,{size:18,className:"text-zinc-500"})}),
+                  v.jsxs("div",{children:[v.jsx("p",{className:"text-[11px] font-bold uppercase",children:d.customer}),v.jsxs("p",{className:"text-[9px] text-zinc-600 font-bold uppercase tracking-tighter",children:[d.id," • ",d.city]})]})
+                ]}),
+                v.jsxs("div",{className:"text-right",children:[v.jsxs("p",{className:"text-[11px] font-black",children:[d.total," MAD"]}),v.jsx("span",{className:`text-[8px] font-black uppercase tracking-widest ${d.status==="delivered"?"text-green-500":d.status==="shipped"?"text-blue-500":"text-orange-500"}`,children:d.status})]})
+              ]},d.id))})
+            ]}),
+            v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8 flex flex-col",children:[
+              v.jsx("h3",{className:"text-sm font-black uppercase tracking-widest mb-8",children:"Top Selling"}),
+              v.jsx("div",{className:"space-y-6 flex-grow",children:t.slice(0,3).map(d=>v.jsxs("div",{className:"flex items-center gap-4",children:[
+                v.jsx("div",{className:"w-12 h-14 bg-zinc-800 rounded-lg overflow-hidden flex-shrink-0",children:v.jsx("img",{src:(d.images && d.images[0]) || "",className:"w-full h-full object-cover",alt:""})}),
+                v.jsxs("div",{className:"flex-grow",children:[
+                  v.jsx("h4",{className:"text-[10px] font-black uppercase line-clamp-1",children:d.name}),
+                  v.jsx("p",{className:"text-[8px] text-zinc-500 font-bold uppercase",children:d.band}),
+                  v.jsx("div",{className:"w-full bg-zinc-800 h-1 mt-2 rounded-full overflow-hidden",children:v.jsx("div",{className:"bg-red-600 h-full",style:{width:"70%"}})})
+                ]})
+              ]},d.id))})
+            ]})
+          ]}),
+
+          // Visual Analytics Dashboard & Visitor Tracking
+          (() => {
+            const cityStats = {};
+            const browserStats = {};
+            const osStats = {};
+            visits.forEach(item => {
+              const cName = item.city || "Casablanca";
+              cityStats[cName] = (cityStats[cName] || 0) + 1;
+              const bName = item.browser || "Chrome";
+              browserStats[bName] = (browserStats[bName] || 0) + 1;
+              const oName = item.os || "Windows";
+              osStats[oName] = (osStats[oName] || 0) + 1;
+            });
+
+            const moroccanCitiesList = Object.keys(cityStats).sort((a,b) => cityStats[b] - cityStats[a]);
+            const browsersList = Object.keys(browserStats).sort((a,b) => browserStats[b] - browserStats[a]);
+            const osList = Object.keys(osStats).sort((a,b) => osStats[b] - osStats[a]);
+            const totalVisitsCount = visits.length;
+
+            return v.jsxs("div", {
+              className: "space-y-8 mt-12 pt-12 border-t border-white/5",
+              children: [
+                v.jsxs("div", {
+                  className: "flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-6",
+                  children: [
+                    v.jsxs("div", {
+                      className: "space-y-1",
+                      children: [
+                        v.jsxs("div", {
+                          className: "flex items-center gap-2",
+                          children: [
+                            v.jsx("span", { className: "text-red-500 animate-pulse text-lg", children: "📈" }),
+                            v.jsx("h2", { className: "text-lg font-clash font-bold uppercase tracking-wider text-red-600", children: "لوحة تحليلات حركة زوار الموقع / Visual Analytics Dashboard" })
+                          ]
+                        }),
+                        v.jsx("p", { className: "text-[11px] text-zinc-400 font-bold uppercase tracking-wider", children: "Live Visitor Tracking System & Audience Insights" })
+                      ]
+                    }),
+                    v.jsxs("div", {
+                      className: "flex items-center gap-3 bg-zinc-900 border border-white/5 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest text-green-500",
+                      children: [
+                        v.jsx("span", { className: "w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse" }),
+                        "Live Tracking Active / نظام تتبع حي ومباشر"
+                      ]
+                    })
+                  ]
+                }),
+
+                v.jsxs("div", {
+                  className: "grid grid-cols-1 lg:grid-cols-3 gap-8",
+                  children: [
+                    v.jsxs("div", {
+                      className: "bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8 space-y-6",
+                      children: [
+                        v.jsxs("div", {
+                          className: "flex justify-between items-center border-b border-white/5 pb-4",
+                          children: [
+                            v.jsx("h3", { className: "text-xs font-black uppercase tracking-widest", children: "Geo Traffic / المدن الأكثر فاعلية" }),
+                            v.jsx("span", { className: "text-[10px] font-black uppercase text-red-500", children: "Morocco 🇲🇦" })
+                          ]
+                        }),
+                        totalVisitsCount === 0 ? v.jsx("p", { className: "text-xs text-zinc-500 text-center py-6", children: "Seeking traffic records..." }) :
+                        v.jsx("div", {
+                          className: "space-y-4",
+                          children: moroccanCitiesList.slice(0, 5).map(city => {
+                            const count = cityStats[city];
+                            const pct = Math.round((count / totalVisitsCount) * 100);
+                            return v.jsxs("div", {
+                              className: "space-y-2",
+                              children: [
+                                v.jsxs("div", {
+                                  className: "flex justify-between text-[11px] font-bold uppercase tracking-wide",
+                                  children: [
+                                    v.jsxs("span", { className: "text-white", children: ["📍 ", city] }),
+                                    v.jsxs("span", { className: "text-zinc-400", children: [count, " visits (", pct, "%)"] })
+                                  ]
+                                }),
+                                v.jsx("div", {
+                                  className: "w-full bg-zinc-850 h-2 rounded-full overflow-hidden",
+                                  children: v.jsx("div", {
+                                    className: "bg-red-600 h-full rounded-full transition-all duration-1000",
+                                    style: { width: pct + "%" }
+                                  })
+                                })
+                              ]
+                            }, city);
+                          })
+                        })
+                      ]
+                    }),
+
+                    v.jsxs("div", {
+                      className: "bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8 space-y-6",
+                      children: [
+                        v.jsxs("div", {
+                          className: "flex justify-between items-center border-b border-white/5 pb-4",
+                          children: [
+                            v.jsx("h3", { className: "text-xs font-black uppercase tracking-widest", children: "Technographics / الأجهزة والمتصفحات" }),
+                            v.jsx("span", { className: "text-[10px] font-black uppercase text-zinc-500", children: "User-Agents" })
+                          ]
+                        }),
+                        totalVisitsCount === 0 ? v.jsx("p", { className: "text-xs text-zinc-500 text-center py-6", children: "Analyzing devices..." }) :
+                        v.jsxs("div", {
+                          className: "space-y-6",
+                          children: [
+                            v.jsxs("div", {
+                              className: "space-y-3",
+                              children: [
+                                v.jsx("p", { className: "text-[9px] font-black text-zinc-500 uppercase tracking-widest", children: "Top Browsers" }),
+                                browsersList.slice(0, 3).map(browser => {
+                                  const count = browserStats[browser];
+                                  const pct = Math.round((count / totalVisitsCount) * 100);
+                                  return v.jsxs("div", {
+                                    className: "flex justify-between items-center text-[11px] font-bold text-zinc-300",
+                                    children: [
+                                      v.jsxs("span", { children: ["🌐 ", browser] }),
+                                      v.jsxs("span", { className: "text-white", children: [pct, "%"] })
+                                    ]
+                                  }, browser);
+                                })
+                              ]
+                            }),
+                            v.jsxs("div", {
+                              className: "space-y-3 pt-3 border-t border-white/5",
+                              children: [
+                                v.jsx("p", { className: "text-[9px] font-black text-zinc-500 uppercase tracking-widest", children: "Top Platforms" }),
+                                osList.slice(0, 3).map(platform => {
+                                  const count = osStats[platform];
+                                  const pct = Math.round((count / totalVisitsCount) * 100);
+                                  return v.jsxs("div", {
+                                    className: "flex justify-between items-center text-[11px] font-bold text-zinc-300",
+                                    children: [
+                                      v.jsxs("span", { children: ["💻 ", platform] }),
+                                      v.jsxs("span", { className: "text-white", children: [pct, "%"] })
+                                    ]
+                                  }, platform);
+                                })
+                              ]
+                            })
+                          ]
+                        })
+                      ]
+                    }),
+
+                    v.jsxs("div", {
+                      className: "bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8 space-y-6 flex flex-col justify-between",
+                      children: [
+                        v.jsxs("div", {
+                          className: "space-y-6",
+                          children: [
+                            v.jsxs("div", {
+                              className: "flex justify-between items-center border-b border-white/5 pb-4",
+                              children: [
+                                v.jsx("h3", { className: "text-xs font-black uppercase tracking-widest", children: "Conversion Loop / معدل التحويل" }),
+                                v.jsx("span", { className: "text-[10px] font-black uppercase text-green-500", children: "Sales Yield" })
+                              ]
+                            }),
+                            v.jsxs("div", {
+                              className: "flex justify-between items-center py-2",
+                              children: [
+                                v.jsxs("div", {
+                                  children: [
+                                    v.jsx("p", { className: "text-zinc-500 text-[9px] font-bold uppercase tracking-widest mb-1", children: "Visits To Sale" }),
+                                    v.jsxs("h4", { className: "text-xl font-bold font-clash text-white", children: [totalVisitsCount, " / ", orders.length] })
+                                  ]
+                                }),
+                                v.jsxs("div", {
+                                  className: "text-right",
+                                  children: [
+                                    v.jsx("p", { className: "text-zinc-500 text-[9px] font-bold uppercase tracking-widest mb-1", children: "Conversion rate" }),
+                                    v.jsxs("h4", {
+                                      className: "text-xl font-bold font-clash text-green-500",
+                                      children: [totalVisitsCount > 0 ? ((orders.length / totalVisitsCount) * 100).toFixed(1) : "0.0", "%"]
+                                    })
+                                  ]
+                                })
+                              ]
+                            })
+                          ]
+                        }),
+                        v.jsxs("div", {
+                          className: "bg-red-650/5 border border-red-950/20 p-4 rounded-2xl text-[10px] font-bold text-zinc-400 space-y-1",
+                          children: [
+                            v.jsx("p", { className: "text-red-500 font-extrabold uppercase tracking-wide", children: "💡 COMMAND ENGINE INSIGHT" }),
+                            v.jsx("p", { className: "leading-relaxed text-[10px]", children: "تحليلات الجغرافيا تثبت أن الطلب يتركز بدرجة أولى في محور الدار البيضاء - الرباط. نقترح تكثيف منشورات انستقرام وتيكتوك الموجهة لهاته المدن لمضاعفة المبيعات." })
+                          ]
+                        })
+                      ]
+                    })
+                  ]
+                }),
+
+                v.jsxs("div", {
+                  className: "bg-zinc-900/50 border border-white/5 rounded-[2.5rem] p-8 space-y-6",
+                  children: [
+                    v.jsxs("div", {
+                      className: "flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/5 pb-4",
+                      children: [
+                        v.jsxs("div", {
+                          children: [
+                            v.jsx("h3", { className: "text-xs font-black uppercase tracking-widest", children: "Incoming Visitor Stream / سجل حركة الزوار الحية" }),
+                            v.jsx("p", { className: "text-[9px] text-zinc-500 font-bold uppercase tracking-wider mt-1", children: "Fully audited browser, platform, and router telemetry tracking" })
+                          ]
+                        }),
+                        v.jsxs("div", {
+                          className: "flex items-center gap-2",
+                          children: [
+                            v.jsx("button", {
+                              onClick: async () => {
+                                if (confirm("هل أنت متأكد من حذف جميع سجلات الزوار نهائياً؟ / Are you sure you want to permanently delete all visitor logs?")) {
+                                  try {
+                                    const oldVisits = [...visits];
+                                    setUndoAction({
+                                      messageAr: `تم مسح سجلات الزوار (${oldVisits.length} زيارات)`,
+                                      messageEn: `Cleared visitor logs (${oldVisits.length} visits)`,
+                                      performUndo: async () => {
+                                        try {
+                                          for (const visit of oldVisits) {
+                                            await fetch('/api/analytics/visits', {
+                                              method: 'POST',
+                                              headers: { 'Content-Type': 'application/json' },
+                                              body: JSON.stringify(visit)
+                                            });
+                                          }
+                                          if (window.loadVisits) {
+                                            window.loadVisits();
+                                          } else {
+                                            setVisits(oldVisits);
+                                          }
+                                          zw.success("تم استرجاع سجلات الزوار بنجاح! / Visitor logs restored!");
+                                        } catch(e) {
+                                          zw.error("خطأ أثناء استرجاع سجلات الزوار");
+                                        }
+                                      }
+                                    });
+
+                                    const res = await fetch('/api/analytics/visits', { method: 'DELETE' });
+                                    if (res.ok) {
+                                      setVisits([]);
+                                      zw.success("تم مسح سجل الزوار بنجاح! 🧹");
+                                    } else {
+                                      zw.error("فشل في مسح السجل");
+                                    }
+                                  } catch(e) {
+                                    zw.error("خطأ في الاتصال بالخادم");
+                                  }
+                                }
+                              },
+                              className: "px-3 py-1.5 bg-red-950/25 hover:bg-red-600 hover:text-white border border-red-500/20 text-red-500 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                              children: "🧹 مسح سجل الزوار / Clear Logs"
+                            }),
+                            v.jsxs("span", {
+                              className: "px-3 py-1.5 bg-zinc-950 border border-white/5 rounded-full text-[9px] font-black uppercase text-zinc-400",
+                              children: ["Total Audited Pings: ", totalVisitsCount]
+                            })
+                          ]
+                        })
+                      ]
+                    }),
+
+                    totalVisitsCount === 0 ? v.jsx("p", { className: "text-xs text-zinc-500 text-center py-6", children: "Waiting for stream signals..." }) :
+                    v.jsx("div", {
+                      className: "overflow-x-auto",
+                      children: v.jsxs("table", {
+                        className: "w-full text-left border-collapse min-w-[650px]",
+                        children: [
+                          v.jsx("thead", {
+                            className: "bg-white/5 text-[9px] font-black uppercase tracking-widest text-zinc-500 border-b border-white/5",
+                            children: v.jsxs("tr", {
+                              children: [
+                                v.jsx("th", { className: "px-6 py-3", children: "Tracking ID" }),
+                                v.jsx("th", { className: "px-6 py-3", children: "Detected Geo Location" }),
+                                v.jsx("th", { className: "px-6 py-3", children: "Interface Tech" }),
+                                v.jsx("th", { className: "px-6 py-3", children: "Accessed Router Path" }),
+                                v.jsx("th", { className: "px-6 py-3 text-right", children: "Time Log" }),
+                                v.jsx("th", { className: "px-6 py-3 text-right", children: "Action" })
+                              ]
+                            })
+                          }),
+                          v.jsx("tbody", {
+                            className: "divide-y divide-white/5 text-[11px] font-bold text-zinc-300",
+                            children: visits.slice(0, 15).map((visit, index) => {
+                              const vTime = new Date(visit.timestamp);
+                              const dStr = vTime.getFullYear() + "-" + String(vTime.getMonth()+1).padStart(2, '0') + "-" + String(vTime.getDate()).padStart(2, '0');
+                              const tStr = vTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                              const displayTime = `${dStr} • ${tStr}`;
+                              return v.jsxs("tr", {
+                                className: "hover:bg-white/5 transition-colors",
+                                children: [
+                                  v.jsx("td", { className: "px-6 py-4 font-mono text-xs text-zinc-500", children: visit.id }),
+                                  v.jsxs("td", { className: "px-6 py-4 text-white uppercase", children: ["📍 ", visit.city, " (MA)"] }),
+                                  v.jsxs("td", { className: "px-6 py-4", children: [
+                                    v.jsx("span", { className: "px-2 py-0.5 bg-zinc-800 rounded text-[9px] font-bold text-red-500 mr-2", children: visit.browser }),
+                                    v.jsx("span", { className: "px-2 py-0.5 bg-zinc-950 border border-white/5 rounded text-[9px] font-bold text-zinc-400", children: visit.os })
+                                  ] }),
+                                  v.jsx("td", { className: "px-6 py-4 font-mono text-zinc-400", children: visit.path || "/" }),
+                                  v.jsx("td", { className: "px-6 py-4 text-right text-red-500 tracking-wider font-mono", children: displayTime }),
+                                  v.jsx("td", { className: "px-6 py-4 text-right", children: 
+                                    v.jsx("button", {
+                                      onClick: () => handleDeleteVisit(visit.id),
+                                      className: "p-2 hover:bg-red-650/10 rounded-lg text-zinc-500 hover:text-red-650 transition-colors cursor-pointer",
+                                      title: "حذف السجل / Delete Log",
+                                      children: v.jsx(xv, { size: 14 })
+                                    })
+                                  })
+                                ]
+                              }, visit.id || index);
+                            })
+                          })
+                        ]
+                      })
+                    })
+                  ]
+                })
+              ]
+            });
+          })()
+        ]},"dashboard"),
+        s==="products"&&v.jsxs(ye.div,{initial:{opacity:0},animate:{opacity:1},className:"space-y-8",children:[
+          v.jsxs("div",{className:"bg-zinc-950 p-6 rounded-[2rem] border border-white/5 space-y-4",children:[
+            v.jsxs("div",{className:"flex flex-col md:flex-row items-start md:items-center justify-between gap-4",children:[
+              v.jsxs("div",{children:[
+                v.jsx("h2",{className:"text-sm font-clash font-bold uppercase tracking-wider text-red-600 mb-1",children:"البحث والفلترة المتطورة - المخزون"}),
+                v.jsx("p",{className:"text-[10px] text-zinc-500 font-bold uppercase tracking-widest",children:"Advanced Product Search & Inventory Filters"})
+              ]}),
+              v.jsxs("button",{onClick:handleOpenAdd,className:"flex items-center gap-2 px-6 py-3 bg-red-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-700 transition-all self-stretch md:self-auto justify-center",children:[v.jsx(So,{size:16})," Add Product"]})
+            ]}),
+            v.jsxs("div",{className:"grid grid-cols-1 md:grid-cols-4 gap-4",children:[
+              v.jsxs("div",{className:"relative",children:[
+                v.jsx(yd,{className:"absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500",size:14}),
+                v.jsx("input",{type:"text",placeholder:"البحث بالإسم أو التفاصيل...",value:productSearch,onChange:e=>setProductSearch(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-xs text-white outline-none focus:border-red-600 transition-all"})
+              ]}),
+              v.jsxs("select",{value:productBandFilter,onChange:e=>setProductBandFilter(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 px-4 text-xs text-white outline-none focus:border-red-600 transition-all",children:[
+                v.jsx("option",{value:"",children:"كل الفرق الموسيقية (All Bands)"}),
+                uniqueBandsList.map(b => v.jsx("option",{value:b,children:b},b))
+              ]}),
+              v.jsxs("select",{value:productCategoryFilter,onChange:e=>setProductCategoryFilter(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 px-4 text-xs text-white outline-none focus:border-red-600 transition-all",children:[
+                v.jsx("option",{value:"",children:"جميع التصنيفات (All Categories)"}),
+                uniqueCategories.map(c => v.jsx("option",{value:c,children:c},c))
+              ]}),
+              (productSearch || productBandFilter || productCategoryFilter) ? v.jsx("button",{onClick:()=>{setProductSearch("");setProductBandFilter("");setProductCategoryFilter("");},className:"bg-zinc-850 hover:bg-zinc-700 text-zinc-300 font-bold text-[10px] uppercase tracking-widest rounded-xl transition-all py-3 px-4",children:"إعادة تعيين فلاتر المخزون"}) : v.jsx("div",{className:"text-zinc-650 text-[10px] font-black uppercase tracking-wider flex items-center justify-center border border-dashed border-white/5 rounded-xl",children:"فلاتر المخزون تلقائية"})
+            ]})
+          ]}),
+          selectedProductIds.length > 0 && v.jsxs("div", {
+            className: "px-6 py-4 bg-red-600/10 border border-red-500/20 rounded-2xl flex items-center justify-between animate-pulse mb-4",
+            children: [
+              v.jsxs("p", {
+                className: "text-[11px] font-black uppercase tracking-wider text-red-500",
+                children: [
+                  `محدد حالياً: ${selectedProductIds.length} منتجات / Currently selected: ${selectedProductIds.length} products`
+                ]
+              }),
+              v.jsx("button", {
+                onClick: handleBulkDeleteProducts,
+                className: "px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer",
+                children: "حذف جماعي محدد / Bulk Delete Selected"
+              })
+            ]
+          }),
+          v.jsx("div",{className:"bg-zinc-900/50 border border-white/5 rounded-[2.5rem] overflow-x-auto custom-scrollbar",children:v.jsxs("table",{className:"w-full min-w-[900px] text-left border-collapse",children:[
+            v.jsx("thead",{children:v.jsxs("tr",{className:"border-b border-white/5 bg-white/5",children:[
+              v.jsxs("th", {
+                className: "px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 flex items-center gap-3",
+                children: [
+                  v.jsx("input", {
+                    type: "checkbox",
+                    checked: filteredProducts.length > 0 && filteredProducts.every(p => selectedProductIds.includes(p.id)),
+                    onChange: (e) => {
+                      if (e.target.checked) {
+                        const allIds = filteredProducts.map(p => p.id);
+                        setSelectedProductIds(prev => Array.from(new Set([...prev, ...allIds])));
+                      } else {
+                        const filteredKeys = filteredProducts.map(p => p.id);
+                        setSelectedProductIds(prev => prev.filter(id => !filteredKeys.includes(id)));
+                      }
+                    },
+                    className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-2"
+                  }),
+                  "Product"
+                ]
+              }),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Band"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Price"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Inventory"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right",children:"Actions"})
+            ]})}),
+            v.jsx("tbody",{className:"divide-y border-white/5",children:filteredProducts.map(d=>v.jsxs("tr",{className:"hover:bg-white/5 transition-colors group",children:[
+              v.jsx("td",{className:"px-6 py-4",children:v.jsxs("div",{className:"flex items-center gap-4",children:[
+                v.jsx("input", {
+                  type: "checkbox",
+                  checked: selectedProductIds.includes(d.id),
+                  onChange: (e) => {
+                    if (e.target.checked) {
+                      setSelectedProductIds(prev => [...prev, d.id]);
+                    } else {
+                      setSelectedProductIds(prev => prev.filter(id => id !== d.id));
+                    }
+                  },
+                  className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-1"
+                }),
+                v.jsx("img",{src:(d.images && d.images[0]) || "",className:"w-10 h-12 rounded-lg object-cover",alt:""}),
+                v.jsx("span",{className:"text-xs font-bold uppercase tracking-tight",children:d.name})
+              ]})}),
+              v.jsx("td",{className:"px-6 py-4 text-xs font-bold text-zinc-400 uppercase tracking-widest",children:d.band}),
+              v.jsxs("td",{className:"px-6 py-4 text-xs font-black",children:[d.price," MAD"]}),
+              v.jsx("td",{className:"px-6 py-4",children:v.jsxs("div",{className:"flex items-center gap-2",children:[v.jsx("div",{className:"w-2 h-2 bg-green-500 rounded-full"}),v.jsx("span",{className:"text-xs font-bold text-zinc-500",children:"In Stock"})]})}),
+              v.jsx("td",{className:"px-6 py-4 text-right",children:v.jsxs("div",{className:"flex justify-end gap-2 items-center",children:[
+                v.jsx("button", {
+                  onClick: () => handleReorderProducts(localProducts.indexOf(d), -1),
+                  disabled: localProducts.indexOf(d) === 0,
+                  className: "p-1.5 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white disabled:opacity-10 transition-all cursor-pointer font-bold text-xs",
+                  title: "Move Up",
+                  children: "▲"
+                }),
+                v.jsx("button", {
+                  onClick: () => handleReorderProducts(localProducts.indexOf(d), 1),
+                  disabled: localProducts.indexOf(d) === localProducts.length - 1,
+                  className: "p-1.5 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white disabled:opacity-10 transition-all cursor-pointer font-bold text-xs mr-2",
+                  title: "Move Down",
+                  children: "▼"
+                }),
+                v.jsx("button",{onClick:()=>handleOpenEdit(d),className:"p-2 hover:bg-zinc-800 rounded-lg transition-colors text-zinc-500 hover:text-white",children:v.jsx(M2,{size:14})}),
+                v.jsx("button",{onClick:()=>handleDeleteProduct(d.id),className:"p-2 hover:bg-red-600/20 rounded-lg transition-colors text-zinc-500 hover:text-red-600",children:v.jsx(xv,{size:14})})
+              ]})})
+            ]}, d.id || d.name))})
+          ]})})
+        ]},"products"),
+        s==="orders"&&v.jsxs(ye.div,{initial:{opacity:0},animate:{opacity:1},className:"space-y-8",children:[
+          v.jsxs("div",{className:"bg-zinc-950 p-6 rounded-[2rem] border border-white/5 space-y-4",children:[
+            v.jsxs("div",{className:"flex flex-col md:flex-row items-start md:items-center justify-between gap-4",children:[
+              v.jsxs("div",{children:[
+                v.jsx("h2",{className:"text-sm font-clash font-bold uppercase tracking-wider text-red-600 mb-1",children:"نظام فلترة وبحث الطلبات المطور"}),
+                v.jsx("p",{className:"text-[10px] text-zinc-500 font-bold uppercase tracking-widest",children:"Advanced Order Filter, Search Engine & Routing"})
+              ]}),
+              v.jsxs("div",{className:"flex gap-2 text-[10px] uppercase font-bold text-zinc-550",children:[
+                v.jsxs("span",{children:["المصفاة: ", filteredOrders.length]}),
+                v.jsx("span",{children:"•"}),
+                v.jsxs("span",{children:["الإجمالي: ", orders.length]})
+              ]})
+            ]}),
+            v.jsxs("div",{className:"grid grid-cols-1 md:grid-cols-4 gap-4",children:[
+              v.jsxs("div",{className:"relative",children:[
+                v.jsx(yd,{className:"absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500",size:14}),
+                v.jsx("input",{type:"text",placeholder:"رقم الهاتف، الإسم، مدينة أو الرمز...",value:orderSearch,onChange:e=>setOrderSearch(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-xs text-white outline-none focus:border-red-600 transition-all"})
+              ]}),
+              v.jsxs("select",{value:orderCityFilter,onChange:e=>setOrderCityFilter(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 px-4 text-xs text-white outline-none focus:border-red-600 transition-all",children:[
+                v.jsx("option",{value:"",children:"جميع المدن (All Cities)"}),
+                uniqueCities.map(c => v.jsx("option",{value:c,children:c},c))
+              ]}),
+              v.jsxs("select",{value:orderStatusFilter,onChange:e=>setOrderStatusFilter(e.target.value),className:"w-full bg-zinc-900 border border-white/5 rounded-xl py-3 px-4 text-xs text-white outline-none focus:border-red-600 transition-all",children:[
+                v.jsx("option",{value:"",children:"جميع الحالات (All Statuses)"}),
+                v.jsx("option",{value:"pending",children:"Pending / قيد الانتظار"}),
+                v.jsx("option",{value:"shipped",children:"Shipped / تم الشحن"}),
+                v.jsx("option",{value:"delivered",children:"Delivered / تم التوصيل"}),
+                v.jsx("option",{value:"canceled",children:"Canceled / ملغي"})
+              ]}),
+              (orderSearch || orderCityFilter || orderStatusFilter) ? v.jsx("button",{onClick:()=>{setOrderSearch("");setOrderCityFilter("");setOrderStatusFilter("");},className:"bg-zinc-850 hover:bg-zinc-700 text-zinc-300 font-bold text-[10px] uppercase tracking-widest rounded-xl transition-all py-3 px-4-9 md:px-4",children:"إعادة تعيين فلاتر الطلبات"}) : v.jsx("div",{className:"text-zinc-650 text-[10px] font-black uppercase tracking-wider flex items-center justify-center border border-dashed border-white/5 rounded-xl",children:"تصفية الطلبات فورية"})
+            ]})
+          ]}),
+          selectedOrderIds.length > 0 && v.jsxs("div", {
+            className: "px-6 py-4 bg-red-600/10 border border-red-500/20 rounded-2xl flex items-center justify-between animate-pulse mb-4",
+            children: [
+              v.jsxs("p", {
+                className: "text-[11px] font-black uppercase tracking-wider text-red-500",
+                children: [
+                  `محدد حالياً: ${selectedOrderIds.length} طلبات / Currently selected: ${selectedOrderIds.length} orders`
+                ]
+              }),
+              v.jsx("button", {
+                onClick: handleBulkDeleteOrders,
+                className: "px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer",
+                children: "حذف جماعي محدد / Bulk Delete Selected"
+              })
+            ]
+          }),
+          v.jsx("div",{className:"bg-zinc-900/50 border border-white/5 rounded-[2.5rem] overflow-x-auto custom-scrollbar",children:v.jsxs("table",{className:"w-full min-w-[900px] text-left border-collapse",children:[
+            v.jsx("thead",{children:v.jsxs("tr",{className:"border-b border-white/5 bg-white/5",children:[
+              v.jsxs("th", {
+                className: "px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 flex items-center gap-3",
+                children: [
+                  v.jsx("input", {
+                    type: "checkbox",
+                    checked: filteredOrders.length > 0 && filteredOrders.every(o => selectedOrderIds.includes(o.id)),
+                    onChange: (e) => {
+                      if (e.target.checked) {
+                        const allIds = filteredOrders.map(o => o.id);
+                        setSelectedOrderIds(prev => Array.from(new Set([...prev, ...allIds])));
+                      } else {
+                        const filteredKeys = filteredOrders.map(o => o.id);
+                        setSelectedOrderIds(prev => prev.filter(id => !filteredKeys.includes(id)));
+                      }
+                    },
+                    className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-2"
+                  }),
+                  "Order ID"
+                ]
+              }),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Customer"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Status"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Date"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right",children:"Action"})
+            ]})}),
+            v.jsx("tbody",{children:filteredOrders.map(d=>v.jsxs("tr",{className:"hover:bg-white/5 transition-colors",children:[
+              v.jsxs("td",{className:"px-6 py-4 text-xs font-black text-red-600 flex items-center gap-3",children:[
+                v.jsx("input", {
+                  type: "checkbox",
+                  checked: selectedOrderIds.includes(d.id),
+                  onChange: (e) => {
+                    if (e.target.checked) {
+                      setSelectedOrderIds(prev => [...prev, d.id]);
+                    } else {
+                      setSelectedOrderIds(prev => prev.filter(id => id !== d.id));
+                    }
+                  },
+                  className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-1"
+                }),
+                d.id
+              ]}),
+              v.jsxs("td",{className:"px-6 py-4 text-xs font-bold uppercase",children:[
+                v.jsx("div",{className:"font-bold text-white",children:d.customer}),
+                v.jsxs("div",{className:"text-[10px] text-zinc-500 font-mono mt-0.5",children:[d.phone || "No Phone", " • ", d.city || "No City"]})
+              ]}),
+              v.jsx("td",{className:"px-6 py-4",children:v.jsx("span",{className:`text-[9px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full ${d.status==="delivered"?"bg-green-500/10 text-green-500":d.status==="shipped"?"bg-blue-500/10 text-blue-500":"bg-orange-500/10 text-orange-500"}`,children:d.status})}),
+              v.jsx("td",{className:"px-6 py-4 text-xs font-bold text-zinc-500",children:d.date}),
+              v.jsx("td",{className:"px-6 py-4 text-right",children:v.jsx("button",{onClick:()=>handleManageOrder(d),className:"text-[10px] font-black uppercase tracking-widest text-red-600 hover:underline cursor-pointer",children:"Manage"})})
+            ]}, d.id))})
+          ]})})
+        ]},"orders"),
+        s==="bands"&&v.jsxs(ye.div,{initial:{opacity:0},animate:{opacity:1},className:"space-y-8",children:[
+          v.jsxs("div",{className:"flex justify-between items-center",children:[
+            v.jsx("div",{children:v.jsx("p",{className:"text-zinc-500 text-xs font-bold uppercase tracking-widest",children:"Configure, manage and update the store's music rosters"})}),
+            v.jsxs("button",{onClick:handleOpenAddBand,className:"flex items-center gap-2 px-6 py-3 bg-red-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-700 transition-all",children:[v.jsx(So,{size:16})," Add Band"]})
+          ]}),
+          selectedBandIds.length > 0 && v.jsxs("div", {
+            className: "px-6 py-4 bg-red-600/10 border border-red-500/20 rounded-2xl flex items-center justify-between animate-pulse mb-4",
+            children: [
+              v.jsxs("p", {
+                className: "text-[11px] font-black uppercase tracking-wider text-red-500",
+                children: [
+                  `محدد حالياً: ${selectedBandIds.length} فرق / Currently selected: ${selectedBandIds.length} bands`
+                ]
+              }),
+              v.jsx("button", {
+                onClick: handleBulkDeleteBands,
+                className: "px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer",
+                children: "حذف جماعي محدد / Bulk Delete Selected"
+              })
+            ]
+          }),
+          v.jsx("div",{className:"bg-zinc-900/50 border border-white/5 rounded-[2.5rem] overflow-x-auto custom-scrollbar",children:v.jsxs("table",{className:"w-full min-w-[700px] text-left border-collapse",children:[
+            v.jsx("thead",{children:v.jsxs("tr",{className:"border-b border-white/5 bg-white/5",children:[
+              v.jsxs("th", {
+                className: "px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 flex items-center gap-3",
+                children: [
+                  v.jsx("input", {
+                    type: "checkbox",
+                    checked: localBands.length > 0 && localBands.every(b => selectedBandIds.includes(b.id)),
+                    onChange: (e) => {
+                      if (e.target.checked) {
+                        setSelectedBandIds(localBands.map(b => b.id));
+                      } else {
+                        setSelectedBandIds([]);
+                      }
+                    },
+                    className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-2"
+                  }),
+                  "Band Info"
+                ]
+              }),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500",children:"Unique Key / ID"}),
+              v.jsx("th",{className:"px-6 py-4 text-[10px] font-black uppercase tracking-widest text-zinc-500 text-right",children:"Actions"})
+            ]})}),
+            v.jsx("tbody",{className:"divide-y border-white/5",children:(localBands.length > 0 ? localBands : (typeof ho !== "undefined" ? ho : [])).map(d=>v.jsxs("tr",{className:"hover:bg-white/5 transition-colors group",children:[
+              v.jsx("td",{className:"px-6 py-4",children:v.jsxs("div",{className:"flex items-center gap-4",children:[
+                v.jsx("input", {
+                  type: "checkbox",
+                  checked: selectedBandIds.includes(d.id),
+                  onChange: (e) => {
+                    if (e.target.checked) {
+                      setSelectedBandIds(prev => [...prev, d.id]);
+                    } else {
+                      setSelectedBandIds(prev => prev.filter(id => id !== d.id));
+                    }
+                  },
+                  className: "rounded border-zinc-700 bg-zinc-950 text-red-600 focus:ring-red-600 cursor-pointer mr-1"
+                }),
+                v.jsx("img",{src:d.image || "",className:"w-10 h-10 rounded-full object-cover",alt:""}),
+                v.jsx("span",{className:"text-xs font-bold uppercase tracking-tight",children:d.name})
+              ]})}),
+              v.jsx("td",{className:"px-6 py-4 text-xs font-mono text-zinc-400 font-bold uppercase",children:d.id}),
+              v.jsx("td",{className:"px-6 py-4 text-right",children:v.jsxs("div",{className:"flex justify-end gap-2 items-center",children:[
+                v.jsx("button", {
+                  onClick: () => handleReorderBands(localBands.indexOf(d), -1),
+                  disabled: localBands.indexOf(d) === 0,
+                  className: "p-1.5 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white disabled:opacity-10 transition-all cursor-pointer font-bold text-xs",
+                  title: "Move Up",
+                  children: "▲"
+                }),
+                v.jsx("button", {
+                  onClick: () => handleReorderBands(localBands.indexOf(d), 1),
+                  disabled: localBands.indexOf(d) === localBands.length - 1,
+                  className: "p-1.5 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white disabled:opacity-10 transition-all cursor-pointer font-bold text-xs mr-2",
+                  title: "Move Down",
+                  children: "▼"
+                }),
+                v.jsx("button",{onClick:()=>handleOpenEditBand(d),className:"p-2 hover:bg-zinc-800 rounded-lg transition-colors text-zinc-500 hover:text-white",children:v.jsx(M2,{size:14})}),
+                v.jsx("button",{onClick:()=>setBandToDelete(d),className:"p-2 hover:bg-red-600/20 rounded-lg transition-colors text-zinc-500 hover:text-red-600",children:v.jsx(xv,{size:14})})
+              ]})})
+            ]},d.id))})
+          ]})})
+        ]},"bands"),
+        s==="content"&&v.jsxs(ye.div,{initial:{opacity:0},animate:{opacity:1},className:"space-y-8",children:[
+          v.jsxs("div",{className:"flex flex-col md:flex-row md:justify-between md:items-center border-b border-white/5 pb-4 gap-4",children:[
+            v.jsxs("div",{children:[
+              v.jsx("h2",{className:"text-lg font-clash font-bold text-red-650",children:"تعديل مضمون ومعلومات الموقع / Edit Site Content"}),
+              v.jsx("p",{className:"text-zinc-500 text-xs font-bold uppercase tracking-widest",children:"Manage your homepage manifesto, policies, social channels and contact details."})
+            ]}),
+            v.jsx("button",{onClick:handleSaveSettings,className:"px-6 py-3.5 bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/20 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer",children:"حفظ التعديلات / Save Changes"})
+          ]}),
+
+          // Tab Switcher for Admin Content Editor
+          v.jsxs("div",{className:"flex gap-2 border-b border-white/5 pb-3 flex-wrap",children:[
+            v.jsx("button",{onClick:()=>setContentTab("ar"),className:`px-5 py-2.5 text-[10px] uppercase font-black tracking-wider transition-all rounded-xl ${contentTab==="ar"?"bg-red-600 text-white shadow-lg shadow-red-600/10":"bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-850"}`,children:"العربية / Arabic"}),
+            v.jsx("button",{onClick:()=>setContentTab("en"),className:`px-5 py-2.5 text-[10px] uppercase font-black tracking-wider transition-all rounded-xl ${contentTab==="en"?"bg-red-600 text-white shadow-lg shadow-red-600/10":"bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-850"}`,children:"English / مظهر لاتيني"}),
+            v.jsx("button",{onClick:()=>setContentTab("links"),className:`px-5 py-2.5 text-[10px] uppercase font-black tracking-wider transition-all rounded-xl ${contentTab==="links"?"bg-red-600 text-white shadow-lg shadow-red-600/10":"bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-850"}`,children:"الروابط والاتصال / Contact & Links"})
+          ]}),
+
+          // 1. Arabic Tab Content
+          contentTab==="ar"&&v.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-2 gap-8",children:[
+            // Column 1: Manifesto & Stats
+            v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-2xl space-y-4",children:[
+              v.jsx("h3",{className:"text-xs font-black uppercase tracking-widest text-red-500 border-b border-white/5 pb-2",children:"بيان الصفحة الرئيسية (العربية)"}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"عنوان البيان"}),
+                v.jsx("input",{type:"text",value:siteSettings.manifesto_title_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_title_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"العنوان الفرعي"}),
+                v.jsx("input",{type:"text",value:siteSettings.manifesto_subtitle_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_subtitle_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"نص البيان الفني بالعربية"}),
+                v.jsx("textarea",{rows:4,value:siteSettings.manifesto_text_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_text_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"قيمة الإحصائية 1"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card1_title_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card1_title_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"وصف الإحصائية 1"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card1_desc_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card1_desc_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]})
+              ]}),
+              v.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"قيمة الإحصائية 2"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card2_title_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card2_title_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"وصف الإحصائية 2"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card2_desc_ar || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card2_desc_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]})
+              ]}),
+              // Backwards compatible edit to legacy keys
+              v.jsxs("div",{className:"border-t border-white/5 pt-3 space-y-1",children:[
+                v.jsx("p",{className:"text-[8px] text-zinc-500 font-bold",children:"ملاحظة: عند الحفظ سيتم تحديث قوالب العرض الحية لمتصفحي الويب تلقائياً."})
+              ]})
+            ]}),
+            // Column 2: Policies
+            v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-2xl space-y-4",children:[
+              v.jsx("h3",{className:"text-xs font-black uppercase tracking-widest text-red-500 border-b border-white/5 pb-2",children:"سياسات الموقع بالعربية"}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"سياسة الشحن والتوصيل"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.shipping_policy_ar || "",onChange:e=>setSiteSettings({...siteSettings,shipping_policy_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"سياسة الإرجاع والاستبدال"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.returns_policy_ar || "",onChange:e=>setSiteSettings({...siteSettings,returns_policy_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"الشروط والأحكام"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.terms_of_service_ar || "",onChange:e=>setSiteSettings({...siteSettings,terms_of_service_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"سياسة الخصوصية"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.privacy_policy_ar || "",onChange:e=>setSiteSettings({...siteSettings,privacy_policy_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"نص نافذة تواصل معنا"}),
+                v.jsx("textarea",{rows:2,value:siteSettings.contact_text_ar || "",onChange:e=>setSiteSettings({...siteSettings,contact_text_ar:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]})
+            ]})
+          ]}),
+
+          // 2. English Tab Content
+          contentTab==="en"&&v.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-2 gap-8",children:[
+            // Column 1: Manifesto & Stats (English)
+            v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-2xl space-y-4",children:[
+              v.jsx("h3",{className:"text-xs font-black uppercase tracking-widest text-red-500 border-b border-white/5 pb-2",children:"Homepage Manifesto (English)"}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Manifesto Title"}),
+                v.jsx("input",{type:"text",value:siteSettings.manifesto_title_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_title_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Manifesto Subtitle"}),
+                v.jsx("input",{type:"text",value:siteSettings.manifesto_subtitle_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_subtitle_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Manifesto Content Paragraph"}),
+                v.jsx("textarea",{rows:4,value:siteSettings.manifesto_text_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_text_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Card 1 Value"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card1_title_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card1_title_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Card 1 Description"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card1_desc_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card1_desc_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]})
+              ]}),
+              v.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Card 2 Value"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card2_title_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card2_title_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Card 2 Description"}),
+                  v.jsx("input",{type:"text",value:siteSettings.manifesto_card2_desc_en || "",onChange:e=>setSiteSettings({...siteSettings,manifesto_card2_desc_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]})
+              ]})
+            ]}),
+            // Column 2: Policies (English)
+            v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-2xl space-y-4",children:[
+              v.jsx("h3",{className:"text-xs font-black uppercase tracking-widest text-red-500 border-b border-white/5 pb-2",children:"Terms & Policies (English)"}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Shipping Policy"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.shipping_policy_en || "",onChange:e=>setSiteSettings({...siteSettings,shipping_policy_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Returns & Refund Policy"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.returns_policy_en || "",onChange:e=>setSiteSettings({...siteSettings,returns_policy_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Terms & Conditions"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.terms_of_service_en || "",onChange:e=>setSiteSettings({...siteSettings,terms_of_service_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Privacy Policy"}),
+                v.jsx("textarea",{rows:3,value:siteSettings.privacy_policy_en || "",onChange:e=>setSiteSettings({...siteSettings,privacy_policy_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]}),
+              v.jsxs("div",{className:"space-y-1",children:[
+                v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"Contact Us Intro Text"}),
+                v.jsx("textarea",{rows:2,value:siteSettings.contact_text_en || "",onChange:e=>setSiteSettings({...siteSettings,contact_text_en:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-xl px-4 py-2.5 text-xs outline-none focus:border-red-600 transition-all text-white resize-none"})
+              ]})
+            ]})
+          ]}),
+
+          // 3. Contact & Links / الروابط المخصصة للأزرار
+          contentTab==="links"&&v.jsxs("div",{className:"bg-zinc-900/50 border border-white/5 p-6 rounded-2xl space-y-6",children:[
+            v.jsxs("div",{children:[
+              v.jsx("h3",{className:"text-xs font-black uppercase tracking-widest text-red-500 border-b border-white/5 pb-2",children:"قنوات التواصل والروابط المخصصة للأزرار / Contact Details & Customizable Link Addresses"}),
+              v.jsx("p",{className:"text-zinc-500 text-[10px] uppercase font-bold tracking-wider mt-1",children:"يمكنك تعيين اسم مستخدم أو وضع رابط مباشر يفتح فوراً عند الضغط على الأزرار."})
+            ]}),
+            v.jsxs("div",{className:"grid grid-cols-1 md:grid-cols-2 gap-6",children:[
+              // WhatsApp
+              v.jsxs("div",{className:"space-y-4 p-4 bg-zinc-950/40 border border-white/5 rounded-xl",children:[
+                v.jsx("h4",{className:"text-[10px] font-bold uppercase tracking-wider text-green-500",children:"💬 WhatsApp Support"}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"رقم الواتساب / Phone Number"}),
+                  v.jsx("input",{type:"text",value:siteSettings.whatsapp_number || "",onChange:e=>setSiteSettings({...siteSettings,whatsapp_number:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"الرابط المباشر / Custom WhatsApp Link (Optional)"}),
+                  v.jsx("input",{type:"text",value:siteSettings.whatsapp_url || "",onChange:e=>setSiteSettings({...siteSettings,whatsapp_url:e.target.value}),placeholder:"https://wa.me/212600000000?text=...",className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white placeholder-zinc-800"})
+                ]})
+              ]}),
+
+              // Instagram
+              v.jsxs("div",{className:"space-y-4 p-4 bg-zinc-950/40 border border-white/5 rounded-xl",children:[
+                v.jsx("h4",{className:"text-[10px] font-bold uppercase tracking-wider text-purple-500",children:"📸 Instagram Account"}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"اسم الحساب / Username"}),
+                  v.jsx("input",{type:"text",value:siteSettings.instagram_username || "",onChange:e=>setSiteSettings({...siteSettings,instagram_username:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"رابط الحساب المباشر / Custom Instagram URL (Optional)"}),
+                  v.jsx("input",{type:"text",value:siteSettings.instagram_url || "",onChange:e=>setSiteSettings({...siteSettings,instagram_url:e.target.value}),placeholder:"https://instagram.com/blackstylna",className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white placeholder-zinc-800"})
+                ]})
+              ]}),
+
+              // TikTok
+              v.jsxs("div",{className:"space-y-4 p-4 bg-zinc-950/40 border border-white/5 rounded-xl",children:[
+                v.jsx("h4",{className:"text-[10px] font-bold uppercase tracking-wider text-sky-400",children:"🎵 TikTok Account"}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"اسم الحساب / Username"}),
+                  v.jsx("input",{type:"text",value:siteSettings.tiktok_username || "",onChange:e=>setSiteSettings({...siteSettings,tiktok_username:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"رابط التيكتوك المباشر / Custom TikTok URL (Optional)"}),
+                  v.jsx("input",{type:"text",value:siteSettings.tiktok_url || "",onChange:e=>setSiteSettings({...siteSettings,tiktok_url:e.target.value}),placeholder:"https://tiktok.com/@blackstylna",className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white placeholder-zinc-800"})
+                ]})
+              ]}),
+
+              // Facebook
+              v.jsxs("div",{className:"space-y-4 p-4 bg-zinc-950/40 border border-white/5 rounded-xl",children:[
+                v.jsx("h4",{className:"text-[10px] font-bold uppercase tracking-wider text-blue-500",children:"👥 Facebook Page"}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"اسم الصفحة / Page Name"}),
+                  v.jsx("input",{type:"text",value:siteSettings.facebook_page || "",onChange:e=>setSiteSettings({...siteSettings,facebook_page:e.target.value}),className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white"})
+                ]}),
+                v.jsxs("div",{className:"space-y-1",children:[
+                  v.jsx("label",{className:"text-[9px] font-black uppercase tracking-widest text-zinc-500",children:"رابط الصفحة المباشر / Custom Facebook URL (Optional)"}),
+                  v.jsx("input",{type:"text",value:siteSettings.facebook_url || "",onChange:e=>setSiteSettings({...siteSettings,facebook_url:e.target.value}),placeholder:"https://facebook.com/blackstylna",className:"w-full bg-zinc-950 border border-white/5 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-600 transition-all text-white placeholder-zinc-800"})
+                ]})
+              ]})
+            ]})
+          ]})
+        ]},"content")
+      ]})
+    ]}),
+    showAddModal && renderProductModal(false),
+    showEditModal && renderProductModal(true),
+    showOrderModal && renderOrderModal(),
+    showAddBandModal && renderBandModal(false),
+    showEditBandModal && renderBandModal(true),
+    productToDelete && renderConfirmModal(
+      "حذف المنتج نهائياً / Permanent Delete",
+      "هل أنت متأكد من حذف هذا المنتج نهائياً من قاعدة البيانات؟ لا يمكن التراجع إلا من خلال زر التراجع العام.",
+      () => confirmDeleteProduct(productToDelete),
+      () => setProductToDelete(null)
+    ),
+    orderToDelete && renderConfirmModal(
+      "حذف الطلب نهائياً / Permanent Delete",
+      "هل أنت متأكد من حذف هذا الطلب نهائياً من السيستم؟ لا يمكن التراجع عن هذا الإجراء إلا عبر خيار الاستعادة المعروض مؤقتاً.",
+      () => confirmDeleteOrder(orderToDelete),
+      () => setOrderToDelete(null)
+    ),
+    bandToDelete && renderConfirmModal(
+      "حذف الفرقة نهائياً / Permanent Delete",
+      `هل أنت متأكد من حذف فرقة "${bandToDelete.name}" نهائياً من قاعدة البيانات؟`,
+      () => confirmDeleteBand(bandToDelete),
+      () => setBandToDelete(null)
+    ),
+    showResetConfirm && renderConfirmModal(
+      "إعادة تهيئة السيستم / Reset System",
+      "هل تريد استعادة قاعدة البيانات الافتراضية وحذف جميع التغييرات التجريبية الحالية؟",
+      () => {
+        if(window.db_resetState) window.db_resetState();
+        setShowResetConfirm(false);
+      },
+      () => setShowResetConfirm(false)
+    ),
+    undoAction && v.jsx(ye.div, {
+      initial: { opacity: 0, y: 50, scale: 0.9 },
+      animate: { opacity: 1, y: 0, scale: 1 },
+      exit: { opacity: 0, y: 20, scale: 0.95 },
+      className: "fixed bottom-6 right-6 md:right-8 bg-zinc-950 border-2 border-red-650 text-white rounded-2xl p-4 shadow-2xl z-[999] flex flex-col sm:flex-row items-center gap-4 max-w-sm w-[calc(100%-3rem)] backdrop-blur-xl",
+      children: [
+        v.jsxs("div", {
+          className: "flex-grow flex flex-col text-left",
+          children: [
+            v.jsx("p", {
+              className: "text-[10px] font-black uppercase tracking-widest text-red-500",
+              children: "التراجع عن الحذف / Action Permitted"
+            }),
+            v.jsx("p", {
+              className: "text-[11px] font-bold text-zinc-300 mt-1",
+              children: undoAction.messageAr + " • " + undoAction.messageEn
+            })
+          ]
+        }),
+        v.jsxs("div", {
+          className: "flex items-center gap-2 flex-shrink-0 w-full sm:w-auto justify-end",
+          children: [
+            v.jsx("button", {
+              onClick: () => {
+                undoAction.performUndo();
+                setUndoAction(null);
+              },
+              className: "px-4 py-2 bg-red-650 hover:bg-red-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-1.5",
+              children: [
+                v.jsx("span", { children: "↩" }),
+                "تراجع / Undo"
+              ]
+            }),
+            v.jsx("button", {
+              onClick: () => setUndoAction(null),
+              className: "p-2 hover:bg-zinc-800 text-zinc-500 hover:text-white rounded-xl transition-all cursor-pointer font-bold text-xs",
+              children: "✕"
+            })
+          ]
+        })
+      ]
+    })
+  ]})
+}
